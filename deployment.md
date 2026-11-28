@@ -53,7 +53,7 @@ DB_DATABASE=storage/carrier.sqlite
 
 | Variable | Read by | Default | Notes |
 |---|---|---|---|
-| `TELNET_ADDRESS`, `SSH_ADDRESS`, `RLOGIN_ADDRESS`, `WEB_ADDRESS` | [servers.config.php](../packages/framework/kits/board/app/Config/servers.config.php) | `0.0.0.0:2323`, `:2222`, `:2513`, `:8080` | `off` disables the listener |
+| `TELNET_ADDRESS`, `SSH_ADDRESS`, `RLOGIN_ADDRESS`, `WEB_ADDRESS` | [servers.config.php](../packages/framework/kits/board/app/Config/servers.config.php) | `0.0.0.0:2323`, `:2222`, `:2513`, `:8080` | `off`, `no`, `false` or `0` disables the listener |
 | `BBS_NAME`, `BBS_SYSOP`, `BBS_LOCATION`, `BBS_TAGLINE`, `BBS_HOSTNAME`, `BBS_NODES`, `BBS_THEME` | [bbs.config.php](../packages/framework/kits/board/app/Config/bbs.config.php) | see file | `BBS_NODES` caps concurrent callers |
 | `DB_DATABASE` | [database.config.php](../packages/framework/kits/board/app/Config/database.config.php) | `storage/carrier.sqlite` | relative paths are resolved from the project root |
 | `LOG_LEVEL` | [Logger](../packages/framework/src/Log/Logger.php) | `info` | PSR-3 level names |
@@ -61,6 +61,10 @@ DB_DATABASE=storage/carrier.sqlite
 | `DISCOVERY_CACHE` | Tempest | `partial` when local, `true` in production or staging, otherwise off | `true`/`full`, `partial`, or `false` |
 
 The full list of board settings is in [configuration](configuration.md).
+
+Telnet and rlogin send handles and passwords in the clear. They stay on by default. This sample
+turns rlogin off. Turn telnet off as well for a board that takes passwords only over SSH and
+TLS-proxied web. See [what each transport protects](transports.md#what-each-transport-protects).
 
 ## 3. Create the database and the sysop
 

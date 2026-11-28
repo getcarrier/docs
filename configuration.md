@@ -62,7 +62,7 @@ With `CONFIG_CACHE` on (the default when `ENVIRONMENT=production`), Tempest cach
 | `WEB_ADDRESS` | `servers.config.php` | `0.0.0.0:8080` |
 | `DB_DATABASE` | `database.config.php` | `storage/carrier.sqlite` |
 
-Set a listener address to `off` to disable that listener. A relative `DB_DATABASE` is resolved against the project root.
+Every listener is on by default. Set a listener address to `off`, `no`, `false` or `0` to disable it; see [what each transport protects](transports.md#what-each-transport-protects). A relative `DB_DATABASE` is resolved against the project root.
 
 The defaults in this table belong to the app's config files and can differ from the class defaults below. `BbsConfig::$name` defaults to `Carrier BBS`, for example, but `bbs.config.php` falls back to `The Neon Basement`.
 

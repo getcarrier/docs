@@ -12,6 +12,7 @@ and a caller in the browser share one board.
 - [RLogin](#rlogin)
 - [Web](#web)
 - [The terminal probe](#the-terminal-probe)
+- [What each transport protects](#what-each-transport-protects)
 
 ## Listeners and addresses
 
@@ -25,12 +26,20 @@ and a caller in the browser share one board.
 | RLogin | `RLOGIN_ADDRESS` | `0.0.0.0:2513` | `--rlogin=` |
 | Web (HTTP + websocket) | `WEB_ADDRESS` | `0.0.0.0:8080` | `--web=` |
 
-`off` as the env value disables a listener. On the command line `off`, `no`, `false` and `0` do.
-A flag overrides the env value for that run:
+Every listener is on by default. To turn one off, set its address to `off`, `no`, `false` or `0`,
+either in the environment or with the `serve` flag. A flag overrides the env value for that run:
 
 ```bash
 php carrier serve --telnet=0.0.0.0:23 --rlogin=off
 ```
+
+```ini
+# .env: an SSH-and-web-only board
+TELNET_ADDRESS=off
+RLOGIN_ADDRESS=off
+```
+
+In your own config, `null` disables a listener: `new ServersConfig(telnet: null)`.
 
 `--quiet` logs to the log file only. `serve` stops on SIGINT or SIGTERM. Source:
 [ServeCommand.php](../packages/framework/src/Console/Commands/ServeCommand.php),
@@ -311,3 +320,29 @@ is told to use an ANSI terminal and disconnected; it is off by default.
 
 Callers can override the detected encoding and colour mode in Settings. The detected values are
 available as the display codes `TE`, `EN`, `SW`, `SH` and `SZ`; see [art](art.md#display-codes).
+
+## What each transport protects
+
+Telnet and rlogin are plaintext, as they were on real BBSes. Carrier keeps them on by default,
+because that is how BBS clients such as SyncTERM and NetRunner call in.
+
+| Transport | Encrypted | Where the password goes |
+|---|---|---|
+| Telnet | no | typed at the login prompt, sent in the clear |
+| RLogin | no | sent in the clear in the handshake (the client-user field) |
+| SSH | yes | SSH password authentication, inside the encrypted session; the guest users (`new`, `guest`, `bbs`) send none |
+| Web | only behind TLS | typed at the login prompt over the websocket: `wss://` behind a TLS reverse proxy, `ws://` in the clear without one |
+
+Anyone on the network path of a telnet or rlogin caller can read that caller's handle and
+password. To serve only encrypted transports, turn telnet and rlogin off and put the web listener
+behind a TLS reverse proxy:
+
+```ini
+TELNET_ADDRESS=off
+RLOGIN_ADDRESS=off
+WEB_ADDRESS=127.0.0.1:8080
+```
+
+See [deployment](deployment.md#7-put-the-web-terminal-behind-a-reverse-proxy) for the proxy.
+Every transport shares the same per-address connection limit and login throttle; see
+[configuration](configuration.md#serversconfig).
