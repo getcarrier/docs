@@ -17,7 +17,7 @@ A menu is a named screen of options. Each option has a key and an action: go to 
 
 ## Define menus
 
-Write a class that implements `Carrier\Menu\Menus`. Discovery finds every such class in `app/`, and the registry calls its `define()` the first time a menu is needed. The board's own menus are in [app/Menus.php](../app/Menus.php).
+Write a class that implements `Carrier\Menu\Menus`. Discovery finds every such class in `app/`, and the registry calls its `define()` the first time a menu is needed. The board's own menus are in [app/Menus.php](../packages/framework/kits/board/app/Menus.php).
 
 ```php
 <?php
@@ -233,7 +233,7 @@ Global options and menu-level ACS strings are not listed or checked.
 
 ### MenuRegistry
 
-`Carrier\Menu\MenuRegistry`, in [MenuRegistry.php](../framework/src/Menu/MenuRegistry.php). A singleton.
+`Carrier\Menu\MenuRegistry`, in [MenuRegistry.php](../packages/framework/src/Menu/MenuRegistry.php). A singleton.
 
 | Method | Returns |
 |---|---|
@@ -248,7 +248,7 @@ Global options and menu-level ACS strings are not listed or checked.
 
 ### MenuDefinition
 
-`Carrier\Menu\MenuDefinition`, in [MenuDefinition.php](../framework/src/Menu/MenuDefinition.php). Every setter returns the definition, except `option()`, which returns the new option.
+`Carrier\Menu\MenuDefinition`, in [MenuDefinition.php](../packages/framework/src/Menu/MenuDefinition.php). Every setter returns the definition, except `option()`, which returns the new option.
 
 | Method | Sets | Default |
 |---|---|---|
@@ -269,7 +269,7 @@ Global options and menu-level ACS strings are not listed or checked.
 
 ### MenuOption
 
-`Carrier\Menu\MenuOption`, in [MenuOption.php](../framework/src/Menu/MenuOption.php). Every method returns the option, except where shown.
+`Carrier\Menu\MenuOption`, in [MenuOption.php](../packages/framework/src/Menu/MenuOption.php). Every method returns the option, except where shown.
 
 | Method | Effect |
 |---|---|
@@ -288,11 +288,11 @@ Global options and menu-level ACS strings are not listed or checked.
 
 ### Action
 
-`Carrier\Menu\Action`, in [Action.php](../framework/src/Menu/Action.php), is the value object behind each option and step. Its type constants are `GOTO`, `BACK`, `LOGOFF`, `MODULE`, `DOOR`, `CALL` and `ART`. The static constructors `goto()`, `module()`, `door()`, `call()` and `art()` mirror the option methods. Menu code rarely needs it directly.
+`Carrier\Menu\Action`, in [Action.php](../packages/framework/src/Menu/Action.php), is the value object behind each option and step. Its type constants are `GOTO`, `BACK`, `LOGOFF`, `MODULE`, `DOOR`, `CALL` and `ART`. The static constructors `goto()`, `module()`, `door()`, `call()` and `art()` mirror the option methods. Menu code rarely needs it directly.
 
 ### Next
 
-`Carrier\Menu\Next`, in [Next.php](../framework/src/Menu/Next.php). Modules, closures and on-enter steps return it to steer the runner.
+`Carrier\Menu\Next`, in [Next.php](../packages/framework/src/Menu/Next.php). Modules, closures and on-enter steps return it to steer the runner.
 
 | Constructor | Effect |
 |---|---|

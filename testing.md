@@ -33,6 +33,31 @@ ports, so a board running on the default ports doesn't get in the way. Two test 
 same checkout at once do collide: both delete and rebuild `storage/testing.sqlite` and
 `storage/testing-feature.sqlite`.
 
+## Test the starter project
+
+```bash
+composer test:skeleton
+```
+
+This runs [tools/skeleton/test.sh](../tools/skeleton/test.sh). It builds a new board from
+`skeleton/` and `packages/framework/` in a temporary folder, the way `composer create-project`
+will. Then it installs the `games` and `amber` kits, checks that reinstalling keeps changed
+files, starts the board on ports 2391 (telnet) and 8091 (web), applies as the first caller over
+telnet, and loads the web terminal. Set `KEEP=1` to keep the folder.
+
+```text
+== board and web installed, database migrated
+== games and amber installed; reinstalling keeps existing files
+== web terminal answers on :8091
+== applied over telnet; the first caller became the sysop
+== reached the main menu
+== logged off
+== skeleton OK
+```
+
+The suite below lives in this repository. The starter project ships no test setup yet: to test
+your own board, add Pest to it and copy the helpers you need from `tests/`.
+
 ## Layout
 
 ```
@@ -111,7 +136,7 @@ characters of output, so a failed step shows what the caller saw.
 ## Write a unit test for a display code
 
 This test covers the app's `|NM` code (unread mail, from
-[BoardCodes.php](../app/Support/BoardCodes.php)). Put it in `tests/Unit/`:
+[BoardCodes.php](../packages/framework/kits/board/app/Support/BoardCodes.php)). Put it in `tests/Unit/`:
 
 ```php
 <?php

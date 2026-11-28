@@ -14,7 +14,7 @@ your own and lists what ships.
 
 ## Where the database lives
 
-[app/Config/database.config.php](../app/Config/database.config.php) returns an `SQLiteConfig`.
+[app/Config/database.config.php](../packages/framework/kits/board/app/Config/database.config.php) returns an `SQLiteConfig`.
 The path comes from `DB_DATABASE`; the default is `storage/carrier.sqlite`, and relative paths are
 resolved from the project root.
 
@@ -154,7 +154,7 @@ Column builders used in the repository: `primary()`, `integer()`, `string($name,
 | `php carrier migrate --seed` | run the seeders afterwards |
 | `php carrier db:seed` | run the seeders only |
 
-Source: [MigrateCommand.php](../framework/src/Console/Commands/MigrateCommand.php). See also
+Source: [MigrateCommand.php](../packages/framework/src/Console/Commands/MigrateCommand.php). See also
 [console](console.md).
 
 ## Seeders
@@ -178,7 +178,7 @@ final readonly class BoardSeeder implements DatabaseSeeder
 }
 ```
 
-The board's [BoardSeeder.php](../app/Seeders/BoardSeeder.php) creates three conferences with
+The board's [BoardSeeder.php](../packages/framework/kits/board/app/Seeders/BoardSeeder.php) creates three conferences with
 eight message areas (one, `sysop`, readable only with `SY`), a welcome thread in the lobby, a
 poll and three oneliners. Each part is skipped when its table already has rows, so running it
 twice is safe. It creates no users.
@@ -189,17 +189,17 @@ The framework dispatches these through Tempest's event bus:
 
 | Event | Dispatched | Source |
 |---|---|---|
-| `Carrier\Events\SessionStarted` | a caller connected, before the connection pipeline | [NodeManager.php](../framework/src/Session/NodeManager.php) |
-| `Carrier\Events\UserLoggedIn` | `Session::login()` | [Session.php](../framework/src/Session/Session.php) |
+| `Carrier\Events\SessionStarted` | a caller connected, before the connection pipeline | [NodeManager.php](../packages/framework/src/Session/NodeManager.php) |
+| `Carrier\Events\UserLoggedIn` | `Session::login()` | [Session.php](../packages/framework/src/Session/Session.php) |
 | `Carrier\Events\UserLoggedOut` | the call ends while logged in, after time online is saved | NodeManager.php |
 | `Carrier\Events\SessionEnded` | the call ends, logged in or not | NodeManager.php |
-| `Carrier\Door\DoorEntered` | a door starts | [DoorManager.php](../framework/src/Door/DoorManager.php) |
+| `Carrier\Door\DoorEntered` | a door starts | [DoorManager.php](../packages/framework/src/Door/DoorManager.php) |
 | `Carrier\Door\DoorExited` | a door ends, also after a crash | DoorManager.php |
 
 Each carries `public Session $session`; the door events add `public string $door`.
 
 Handle one by marking a method `#[EventHandler]` with the event as its parameter type. The board's
-call log ([CallLog.php](../app/Listeners/CallLog.php)) records Last Callers and tells the other
+call log ([CallLog.php](../packages/framework/kits/board/app/Listeners/CallLog.php)) records Last Callers and tells the other
 nodes:
 
 ```php
@@ -225,8 +225,8 @@ Dispatch your own event object with `Tempest\EventBus\event($event)`; any class 
 
 ### `Carrier\Auth\User` (table `users`)
 
-Owned by the framework: [User.php](../framework/src/Auth/User.php),
-[CreateUsersTable.php](../framework/src/Auth/Migrations/CreateUsersTable.php).
+Owned by the framework: [User.php](../packages/framework/src/Auth/User.php),
+[CreateUsersTable.php](../packages/framework/src/Auth/Migrations/CreateUsersTable.php).
 
 | Column | Type | Default | Notes |
 |---|---|---|---|
@@ -284,4 +284,4 @@ Setting keys used by the code:
 
 `?` marks a nullable column; `(n)` a string length. `Caller::$actions` holds one letter per thing
 done on the call: `P` posted, `M` mailed, `D` door, `O` oneliner, `V` voted, `C` chat
-([Activity.php](../app/Support/Activity.php)).
+([Activity.php](../packages/framework/kits/board/app/Support/Activity.php)).

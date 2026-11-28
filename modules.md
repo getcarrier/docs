@@ -64,7 +64,7 @@ A module is one BBS feature (oneliners, the message reader, the user editor), wr
    }
    ```
 
-3. Add it to a menu in [app/Menus.php](../app/Menus.php):
+3. Add it to a menu in [app/Menus.php](../packages/framework/kits/board/app/Menus.php):
 
    ```php
    $menu->option('R', 'Rumors')->module(Modules\Rumors::class);
@@ -76,7 +76,7 @@ Modules are resolved from the container on every run, so constructor injection w
 
 ## What handle() receives
 
-`Module` does not fix the signature of `handle()`. The [ModuleRunner](../framework/src/Menu/ModuleRunner.php) calls it through the container with these named values:
+`Module` does not fix the signature of `handle()`. The [ModuleRunner](../packages/framework/src/Menu/ModuleRunner.php) calls it through the container with these named values:
 
 | Parameter name | Value |
 |---|---|
@@ -117,14 +117,14 @@ For the history rules, see [menus](menus.md#how-a-caller-moves-through-menus).
 
 ## Module helpers
 
-Protected methods on [Module.php](../framework/src/Menu/Module.php):
+Protected methods on [Module.php](../packages/framework/src/Menu/Module.php):
 
 | Method | Does |
 |---|---|
 | `header(Terminal $terminal, Session $session, string $title, ?string $art = null): ?Screen` | draws `$art` if the theme has it and returns its `Screen`. Otherwise clears the screen, draws the theme's `header` line with `$title`, and returns `null`. |
 | `art(Session $session, string $name, array $options = []): ?Screen` | draws named art; `null` when the theme has none |
 
-`art()` options, from [ArtPresenter.php](../framework/src/Art/ArtPresenter.php):
+`art()` options, from [ArtPresenter.php](../packages/framework/src/Art/ArtPresenter.php):
 
 | Option | Meaning | Default |
 |---|---|---|
@@ -138,7 +138,7 @@ A returned `Screen` gives access to the art's views (`$screen->view('ET1')`, `$s
 
 ## Session essentials
 
-[Session.php](../framework/src/Session/Session.php) members a module typically uses:
+[Session.php](../packages/framework/src/Session/Session.php) members a module typically uses:
 
 | Member | |
 |---|---|
@@ -160,7 +160,7 @@ A returned `Screen` gives access to the art's views (`$screen->view('ET1')`, `$s
 
 ## Terminal reference
 
-`Carrier\Terminal\Terminal`, in [Terminal.php](../framework/src/Terminal/Terminal.php). Methods without a listed return type return `$this`, so calls chain.
+`Carrier\Terminal\Terminal`, in [Terminal.php](../packages/framework/src/Terminal/Terminal.php). Methods without a listed return type return `$this`, so calls chain.
 
 ### Output
 
@@ -184,7 +184,7 @@ A returned `Screen` gives access to the art's views (`$screen->view('ET1')`, `$s
 
 Text is UTF-8 everywhere inside the BBS. To show a string the caller typed inside pipe-coded text, escape it with `PipeCodes::escape()`. Without escaping, a handle like `|12Bob` would change colours. For pipe codes, display codes and the `|PA`/`|CL` control codes, see [art](art.md).
 
-`PipeCodes` (in [PipeCodes.php](../framework/src/Terminal/PipeCodes.php)) helpers:
+`PipeCodes` (in [PipeCodes.php](../packages/framework/src/Terminal/PipeCodes.php)) helpers:
 
 | Static method | Returns |
 |---|---|
@@ -227,7 +227,7 @@ Text is UTF-8 everywhere inside the BBS. To show a string the caller typed insid
 
 ## Keys
 
-`readKey()` returns a `Carrier\Terminal\Key`, defined in [Key.php](../framework/src/Terminal/Key.php):
+`readKey()` returns a `Carrier\Terminal\Key`, defined in [Key.php](../packages/framework/src/Terminal/Key.php):
 
 | Member | |
 |---|---|
@@ -254,7 +254,7 @@ All widgets are in `Carrier\Terminal\Widgets`. Colour arguments are pipe codes (
 
 ### Lightbar
 
-A highlight over items placed anywhere on screen: a vertical list, a horizontal bar or a grid. Arrows move to the nearest item in that direction. Source: [Lightbar.php](../framework/src/Terminal/Widgets/Lightbar.php).
+A highlight over items placed anywhere on screen: a vertical list, a horizontal bar or a grid. Arrows move to the nearest item in that direction. Source: [Lightbar.php](../packages/framework/src/Terminal/Widgets/Lightbar.php).
 
 ```php
 new Lightbar(Terminal $terminal, array $items, string $normal = '|07|16', string $focus = '|00|23', int $selected = 0)
@@ -278,7 +278,7 @@ new LightbarItem(int $col, int $row, int $width, string $label, ?string $key = n
 
 ### Picker
 
-A scrolling list of pipe-coded rows: message lists, user lists. Source: [Picker.php](../framework/src/Terminal/Widgets/Picker.php).
+A scrolling list of pipe-coded rows: message lists, user lists. Source: [Picker.php](../packages/framework/src/Terminal/Widgets/Picker.php).
 
 ```php
 new Picker(Terminal $terminal, array $rows, int $top, int $height, int $col = 1, ?int $width = null, string $focus = '|15|17', int $selected = 0)
@@ -296,7 +296,7 @@ draw(): void
 | Escape / `Q` | returns `null` |
 | a key in `$passKeys` | returned as a `Key` |
 
-From [Settings.php](../app/Modules/Settings.php):
+From [Settings.php](../packages/framework/kits/board/app/Modules/Settings.php):
 
 ```php
 $picker = new Picker($terminal, $rows, 4, count($rows), width: 60, selected: $selected);
@@ -309,7 +309,7 @@ if (! is_int($picked)) {
 
 ### Pager
 
-"More?" paging for long output. Source: [Pager.php](../framework/src/Terminal/Widgets/Pager.php).
+"More?" paging for long output. Source: [Pager.php](../packages/framework/src/Terminal/Widgets/Pager.php).
 
 ```php
 Pager::show(Terminal $terminal, iterable $lines, int $usedRows = 0, bool $pauseAtEnd = true): bool
@@ -320,7 +320,7 @@ Pager::wrap(string $text, int $width = 79): array
 
 ### Editor
 
-The full-screen message editor, with word wrap and quoting. On a terminal without ANSI it falls back to a line editor, where `/s` saves and `/a` aborts. Source: [Editor.php](../framework/src/Terminal/Widgets/Editor.php).
+The full-screen message editor, with word wrap and quoting. On a terminal without ANSI it falls back to a line editor, where `/s` saves and `/a` aborts. Source: [Editor.php](../packages/framework/src/Terminal/Widgets/Editor.php).
 
 ```php
 new Editor(Terminal $terminal, string $initial = '', array $quote = [], int $top = 4, ?int $bottom = null, int $maxLines = 500, string $color = '|07', string $quoteColor = '|03')
@@ -343,7 +343,7 @@ $body = (new Editor($terminal, quote: $quote, top: 5))->run();
 
 ## Colours
 
-Pipe codes name the sixteen DOS colours. How they reach the caller depends on `$terminal->colors()`, a `Carrier\Terminal\ColorMode` ([ColorMode.php](../framework/src/Terminal/ColorMode.php)):
+Pipe codes name the sixteen DOS colours. How they reach the caller depends on `$terminal->colors()`, a `Carrier\Terminal\ColorMode` ([ColorMode.php](../packages/framework/src/Terminal/ColorMode.php)):
 
 | Mode | Sent as | Chosen for |
 |---|---|---|

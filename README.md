@@ -1,7 +1,7 @@
 # Carrier documentation
 
-New here? Start with [Getting started](getting-started.md): install, call in, become the sysop and
-add a menu option, in about ten minutes.
+New here? Start with [Getting started](getting-started.md): create a board, call in, become the
+sysop and add a menu option, in about ten minutes.
 
 ## Learn
 
@@ -22,6 +22,7 @@ add a menu option, in about ten minutes.
 | [Access conditions](acs.md) | ACS syntax and every built-in check, adding your own |
 | [Doors](doors.md) | Native `#[Door]` games, external programs, DOOR.SYS, DOOR32.SYS, DORINFO*n*.DEF and CHAIN.TXT |
 | [Data](data.md) | Models, migrations, seeders, the query forms in use, events |
+| [Kits and the starter project](kits.md) | Creating a board, `php carrier install`, the bundled kits, writing an installer, how the repository is laid out |
 
 ## Run it
 

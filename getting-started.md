@@ -16,24 +16,25 @@ browser. Then you rename the board and add a menu option of your own. It takes a
 [SyncTERM](https://syncterm.bbsdev.net/) shows the art exactly as drawn. Any modern terminal works
 too.
 
-## 1. Install
+## 1. Create the board
 
-From the project folder:
-
-```bash
-composer install
-```
+A board starts from the starter project, `carrier/app`. Once it's on Packagist, this is the
+whole step:
 
 ```bash
-cp .env.example .env
+composer create-project carrier/app my-board
 ```
 
-```bash
-php carrier migrate --seed
-```
+It isn't published yet, so for now build it from a checkout of the Carrier repository. Follow
+[Create a board](kits.md#create-a-board): it's six commands. Either way you end up in
+`my-board/` with:
 
-`migrate --seed` creates `storage/carrier.sqlite`, its tables, and the starter content: message
-areas, a welcome thread, a poll and a few oneliners. Nobody has an account yet.
+- `.env`, copied from `.env.example`
+- the `board` and `web` kits copied into `app/` and `resources/`
+- `storage/carrier.sqlite` with its tables and the starter content: message areas, a welcome
+  thread, a poll and a few oneliners
+
+Nobody has an account yet. The files in `app/` are yours to change; see [kits](kits.md).
 
 ## 2. Start the board
 
@@ -87,7 +88,8 @@ Open two of them and choose **Teleconference** in each to chat between your own 
 
 ## 4. Rename the board
 
-Stop the server with Ctrl-C. In `.env`, change the name and tagline:
+Stop the server with Ctrl-C. In `.env`, change the name and tagline (the starter project ships
+"My Board"):
 
 ```ini
 BBS_NAME="The Copper Wire"
@@ -98,7 +100,7 @@ Start it again with `php carrier serve` and call in. The tagline under the matri
 because the art holds the `%BT` display code there, and the goodbye screen thanks callers for
 calling the new name through `%BN`. The big "NEON BASEMENT" logo itself is drawn into
 `matrix.ans`; redraw it in an ANSI editor, or change the `logo()` call in
-`resources/art-src/build.php` and run that script (see [art](art.md)). Every setting is listed in
+`tools/art/build.php` in the Carrier repository and run that script (see [art](art.md)). Every setting is listed in
 [configuration](configuration.md).
 
 ## 5. Add a menu option of your own

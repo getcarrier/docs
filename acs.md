@@ -1,6 +1,6 @@
 # Access conditions (ACS)
 
-An ACS string decides whether a caller may see or use something: `SL20`, `GM[sysops]`, `(SL50 | SY) & !NN1`. The syntax follows ENiGMA½. This page is a reference for the syntax as [AcsParser.php](../framework/src/Acs/AcsParser.php) implements it, the built-in codes in [Acs.php](../framework/src/Acs/Acs.php), and adding your own.
+An ACS string decides whether a caller may see or use something: `SL20`, `GM[sysops]`, `(SL50 | SY) & !NN1`. The syntax follows ENiGMA½. This page is a reference for the syntax as [AcsParser.php](../packages/framework/src/Acs/AcsParser.php) implements it, the built-in codes in [Acs.php](../packages/framework/src/Acs/Acs.php), and adding your own.
 
 - [Where ACS strings are used](#where-acs-strings-are-used)
 - [Syntax](#syntax)
@@ -79,7 +79,7 @@ Whitespace between terms is ignored. Examples:
 | `AN` | the terminal answered the ANSI probe | — |
 | `TT` | the terminal type is in the list as the transport reported it, lower-cased (e.g. `xterm-256color`; `xterm.js` for the web terminal; `telnet` when telnet sent no TTYPE) | list |
 
-The board adds one code in [BoardCodes.php](../app/Support/BoardCodes.php):
+The board adds one code in [BoardCodes.php](../packages/framework/kits/board/app/Support/BoardCodes.php):
 
 | Code | True when | Argument |
 |---|---|---|

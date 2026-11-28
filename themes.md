@@ -64,11 +64,11 @@ The themes folder is `BbsConfig::resources('themes')`, by default `resources/the
 
 The theme now appears under Settings → Theme for every caller. To make it the board default, set `BBS_THEME=green`. Add `'hidden' => true` to keep a theme out of the picker; callers already using it keep it.
 
-The shipped [amber/theme.php](../resources/themes/amber/theme.php) is a complete example: it overrides every visual key and extends `default`.
+The shipped [amber/theme.php](../packages/framework/kits/amber/resources/themes/amber/theme.php) is a complete example: it overrides every visual key and extends `default`.
 
 ## Which theme a caller gets
 
-[ThemeManager.php](../framework/src/Theme/ThemeManager.php) picks the first of these that is set:
+[ThemeManager.php](../packages/framework/src/Theme/ThemeManager.php) picks the first of these that is set:
 
 1. the user's `theme` setting (Settings → Theme)
 2. `$session->data['theme']`, for a theme chosen before login
@@ -100,7 +100,7 @@ Each theme's parent is its `extends` key. A theme without one extends `default`,
 
 Values are pipe-coded strings, and display codes such as `|TL` (time left) work in them. See [art](art.md) for both. `{rule}` in `header` is a line of `▄` filling the width after the title; in `menu.header` it is a line of `─` across the box.
 
-The `pause` and `password_char` values are applied when the caller logs in and whenever settings change ([Session.php](../framework/src/Session/Session.php)). Before login, the code defaults apply.
+The `pause` and `password_char` values are applied when the caller logs in and whenever settings change ([Session.php](../packages/framework/src/Session/Session.php)). Before login, the code defaults apply.
 
 Any other key is free for your own modules: `$session->theme()->get('my.key', 'fallback')`.
 
@@ -125,7 +125,7 @@ return [
 
 ## Art lookup
 
-[ArtRepository.php](../framework/src/Art/ArtRepository.php) resolves an art name such as `matrix`.
+[ArtRepository.php](../packages/framework/src/Art/ArtRepository.php) resolves an art name such as `matrix`.
 
 **Directories, in order:** the caller's theme's `art/`, each parent theme's `art/`, then `resources/art/`. The first directory with any match wins; files are not mixed across directories.
 

@@ -9,11 +9,12 @@ process disconnects every caller.
 ## Requirements
 
 - PHP 8.5 CLI with `gmp`, `mbstring`, `openssl`, `pdo_sqlite` and `sodium`
-  (from [framework/composer.json](../framework/composer.json))
+  (from [framework/composer.json](../packages/framework/composer.json))
 - Composer
 - `pcntl`, for clean shutdown. `serve` waits on `SIGINT`/`SIGTERM` with Amp's `trapSignal()`,
   and Revolt's default event loop driver throws "Signal handling requires the pcntl
-  extension" without it. Composer doesn't check for it.
+  extension" without it. The framework's `composer.json` only suggests it, so Composer doesn't
+  enforce it.
 
 ## 1. Install
 
@@ -52,10 +53,10 @@ DB_DATABASE=storage/carrier.sqlite
 
 | Variable | Read by | Default | Notes |
 |---|---|---|---|
-| `TELNET_ADDRESS`, `SSH_ADDRESS`, `RLOGIN_ADDRESS`, `WEB_ADDRESS` | [servers.config.php](../app/Config/servers.config.php) | `0.0.0.0:2323`, `:2222`, `:2513`, `:8080` | `off` disables the listener |
-| `BBS_NAME`, `BBS_SYSOP`, `BBS_LOCATION`, `BBS_TAGLINE`, `BBS_HOSTNAME`, `BBS_NODES`, `BBS_THEME` | [bbs.config.php](../app/Config/bbs.config.php) | see file | `BBS_NODES` caps concurrent callers |
-| `DB_DATABASE` | [database.config.php](../app/Config/database.config.php) | `storage/carrier.sqlite` | relative paths are resolved from the project root |
-| `LOG_LEVEL` | [Logger](../framework/src/Log/Logger.php) | `info` | PSR-3 level names |
+| `TELNET_ADDRESS`, `SSH_ADDRESS`, `RLOGIN_ADDRESS`, `WEB_ADDRESS` | [servers.config.php](../packages/framework/kits/board/app/Config/servers.config.php) | `0.0.0.0:2323`, `:2222`, `:2513`, `:8080` | `off` disables the listener |
+| `BBS_NAME`, `BBS_SYSOP`, `BBS_LOCATION`, `BBS_TAGLINE`, `BBS_HOSTNAME`, `BBS_NODES`, `BBS_THEME` | [bbs.config.php](../packages/framework/kits/board/app/Config/bbs.config.php) | see file | `BBS_NODES` caps concurrent callers |
+| `DB_DATABASE` | [database.config.php](../packages/framework/kits/board/app/Config/database.config.php) | `storage/carrier.sqlite` | relative paths are resolved from the project root |
+| `LOG_LEVEL` | [Logger](../packages/framework/src/Log/Logger.php) | `info` | PSR-3 level names |
 | `ENVIRONMENT` | Tempest | `local` | `production` and `staging` turn on Tempest's discovery and config caches by default |
 | `DISCOVERY_CACHE` | Tempest | `partial` when local, `true` in production or staging, otherwise off | `true`/`full`, `partial`, or `false` |
 
@@ -166,9 +167,9 @@ TELNET_ADDRESS=0.0.0.0:23
 The web listener serves the browser terminal at `/`, its websocket at `/ws`, the app's
 `#[Get]` routes (`/api/status`, `/api/oneliners`, `/api/last-callers`, `/api/art/matrix`) and
 static files from `resources/web`
-([WebServer.php](../framework/src/Transport/Web/WebServer.php)). The page connects to
+([WebServer.php](../packages/framework/src/Transport/Web/WebServer.php)). The page connects to
 `wss://<host>/ws` when it is loaded over HTTPS and `ws://<host>/ws` otherwise
-([app.js](../resources/web/assets/app.js)), so the proxy has to pass websocket upgrades for
+([app.js](../packages/framework/kits/web/resources/web/assets/app.js)), so the proxy has to pass websocket upgrades for
 `/ws`.
 
 Bind the web listener to loopback (`WEB_ADDRESS=127.0.0.1:8080`). The web server takes the
@@ -218,7 +219,7 @@ Telnet, SSH and rlogin are plain TCP and are not proxied over HTTP.
 
 ## 8. Block addresses
 
-[`BlockAddresses`](../framework/src/Session/Middleware/BlockAddresses.php) is the first step of
+[`BlockAddresses`](../packages/framework/src/Session/Middleware/BlockAddresses.php) is the first step of
 the connection pipeline. It refuses any caller whose IP matches a rule in
 `BbsConfig::$blockedAddresses`, showing "Access denied." and hanging up. The app's
 `bbs.config.php` doesn't set the list, so add it there:
@@ -242,7 +243,7 @@ The port is stripped before matching. Restart the board after editing. Keep
 
 Repeated wrong passwords from one address are throttled separately: after 5 failures within 300
 seconds, further attempts are refused until those failures age out
-([Authenticator.php](../framework/src/Auth/Authenticator.php)).
+([Authenticator.php](../packages/framework/src/Auth/Authenticator.php)).
 
 ## 9. Logs
 

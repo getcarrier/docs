@@ -9,7 +9,7 @@ A door is a game or program the caller leaves the BBS for. Carrier runs two kind
 
 Both kinds are listed in door menus, checked against ACS, node limits and time left, and
 announce `DoorEntered` / `DoorExited` events. Source:
-[DoorManager.php](../framework/src/Door/DoorManager.php).
+[DoorManager.php](../packages/framework/src/Door/DoorManager.php).
 
 | Glowcrawl | Viper | Hi-Lo |
 |---|---|---|
@@ -69,7 +69,7 @@ announce `DoorEntered` / `DoorExited` events. Source:
 
 ### `DoorGame` helpers
 
-[DoorGame.php](../app/Doors/DoorGame.php) is the board's base class, not part of the framework.
+[DoorGame.php](../packages/framework/kits/board/app/Doors/DoorGame.php) is the board's base class, not part of the framework.
 
 | Method | Does |
 |---|---|
@@ -82,7 +82,7 @@ announce `DoorEntered` / `DoorExited` events. Source:
 ### Saving state between calls
 
 `App\Models\DoorState` stores one JSON array per user per door. Hi-Lo keeps credits this way
-([HiLo.php](../app/Doors/HiLo.php)):
+([HiLo.php](../packages/framework/kits/games/app/Doors/HiLo.php)):
 
 ```php
 $state = DoorState::fetch('hilo', $userId) ?? ['credits' => self::STAKE, 'best' => self::STAKE, 'refilled' => date('Y-m-d')];
@@ -120,7 +120,7 @@ for both models.
    - echo keys itself: the caller's side is in raw mode;
    - expect Enter as a bare CR.
 
-   [fortune.php](../doors/fortune/fortune.php) does all four in about 80 lines and has no
+   [fortune.php](../packages/framework/kits/games/doors/fortune/fortune.php) does all four in about 80 lines and has no
    dependency on Carrier.
 
 3. Restart `php carrier serve`. The door appears on door menus.
@@ -147,7 +147,7 @@ drive mapping to the node directory is outside Carrier and is not tested here.
 
 `->doors()` on a menu inserts every door the caller may enter as numbered options (`1`–`9`, then
 `A`–`Z`, skipping keys the menu already uses), in `order`, then title order. The board's door
-menu ([Menus.php](../app/Menus.php)):
+menu ([Menus.php](../packages/framework/kits/board/app/Menus.php)):
 
 ```php
 $menus->define('doors', function (MenuDefinition $menu) {
@@ -161,7 +161,7 @@ A single door on any menu: `$menu->option('L', 'Play LORD')->door('lord');`. See
 
 ## Reference: `#[Door]`
 
-[Door.php](../framework/src/Door/Door.php). Put it on a module class.
+[Door.php](../packages/framework/src/Door/Door.php). Put it on a module class.
 
 | Parameter | Type | Default | Meaning |
 |---|---|---|---|
@@ -177,14 +177,14 @@ The board's doors:
 
 | Door | Class | ACS | Order |
 |---|---|---|---|
-| `glowcrawl` | [Glowcrawl.php](../app/Doors/Glowcrawl.php) | `SL20` | 1 |
-| `viper` | [Viper.php](../app/Doors/Viper.php) | — | 2 |
-| `hilo` | [HiLo.php](../app/Doors/HiLo.php) | — | 3 |
-| `fortune` | external, [fortune.php](../doors/fortune/fortune.php) | — | 90 |
+| `glowcrawl` | [Glowcrawl.php](../packages/framework/kits/games/app/Doors/Glowcrawl.php) | `SL20` | 1 |
+| `viper` | [Viper.php](../packages/framework/kits/games/app/Doors/Viper.php) | — | 2 |
+| `hilo` | [HiLo.php](../packages/framework/kits/games/app/Doors/HiLo.php) | — | 3 |
+| `fortune` | external, [fortune.php](../packages/framework/kits/games/doors/fortune/fortune.php) | — | 90 |
 
 ## Reference: `DoorDefinition`
 
-[DoorDefinition.php](../framework/src/Door/DoorDefinition.php). Native doors are converted to this
+[DoorDefinition.php](../packages/framework/src/Door/DoorDefinition.php). Native doors are converted to this
 too, with `module` set.
 
 | Field | Type | Default | Meaning |
@@ -207,7 +207,7 @@ too, with `module` set.
 
 ### Command placeholders
 
-Replaced in every element of `command` ([ExternalDoor.php](../framework/src/Door/ExternalDoor.php)):
+Replaced in every element of `command` ([ExternalDoor.php](../packages/framework/src/Door/ExternalDoor.php)):
 
 | Placeholder | Value |
 |---|---|
@@ -243,7 +243,7 @@ The program inherits the server's environment plus:
 
 ## Reference: drop files
 
-Written by [DropFileWriter.php](../framework/src/Door/DropFile/DropFileWriter.php) to
+Written by [DropFileWriter.php](../packages/framework/src/Door/DropFile/DropFileWriter.php) to
 `storage/doors/node<N>/` before each launch, CP437-encoded with CRLF line endings. Layouts follow
 the Synchronet wiki. Minutes are capped at 546 everywhere, because legacy doors misbehave with
 more. The baud rate is always 38400 and no real COM port or socket handle is passed.

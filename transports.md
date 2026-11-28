@@ -15,8 +15,8 @@ and a caller in the browser share one board.
 
 ## Listeners and addresses
 
-[ServersConfig.php](../framework/src/Config/ServersConfig.php), filled from the environment by
-[app/Config/servers.config.php](../app/Config/servers.config.php):
+[ServersConfig.php](../packages/framework/src/Config/ServersConfig.php), filled from the environment by
+[app/Config/servers.config.php](../packages/framework/kits/board/app/Config/servers.config.php):
 
 | Listener | Env variable | Default | `serve` flag |
 |---|---|---|---|
@@ -33,8 +33,8 @@ php carrier serve --telnet=0.0.0.0:23 --rlogin=off
 ```
 
 `--quiet` logs to the log file only. `serve` stops on SIGINT or SIGTERM. Source:
-[ServeCommand.php](../framework/src/Console/Commands/ServeCommand.php),
-[ServerManager.php](../framework/src/Session/ServerManager.php). Run it under a supervisor; see
+[ServeCommand.php](../packages/framework/src/Console/Commands/ServeCommand.php),
+[ServerManager.php](../packages/framework/src/Session/ServerManager.php). Run it under a supervisor; see
 [deployment](deployment.md).
 
 Other `ServersConfig` fields:
@@ -46,7 +46,7 @@ Other `ServersConfig` fields:
 
 ## Telnet
 
-[TelnetConnection.php](../framework/src/Transport/Telnet/TelnetConnection.php).
+[TelnetConnection.php](../packages/framework/src/Transport/Telnet/TelnetConnection.php).
 
 On connect the server sends, in one write:
 
@@ -78,9 +78,9 @@ clients get `0xFF` doubled as usual.
 
 ## SSH
 
-A pure-PHP SSH-2 server: [SshConnection.php](../framework/src/Transport/Ssh/SshConnection.php),
-[PacketCipher.php](../framework/src/Transport/Ssh/PacketCipher.php),
-[HostKeys.php](../framework/src/Transport/Ssh/HostKeys.php). Version string
+A pure-PHP SSH-2 server: [SshConnection.php](../packages/framework/src/Transport/Ssh/SshConnection.php),
+[PacketCipher.php](../packages/framework/src/Transport/Ssh/PacketCipher.php),
+[HostKeys.php](../packages/framework/src/Transport/Ssh/HostKeys.php). Version string
 `SSH-2.0-Carrier_BBS`.
 
 ### Algorithms
@@ -133,12 +133,12 @@ RSA  …  SHA256:W0ej4vS4bVhKyahCLLfMbpjmIVwsrDOofjQTMTv6d6Q
 
 Public keys are not accepted. A failure answers `password,keyboard-interactive`; the seventh
 failure on one connection disconnects. Password checks go through the same throttle as the telnet login
-([Authenticator.php](../framework/src/Auth/Authenticator.php)): five failures from one address
+([Authenticator.php](../packages/framework/src/Auth/Authenticator.php)): five failures from one address
 within five minutes make every attempt from that address fail until the oldest is five minutes
 old. A successful login clears the address's failures. Locked accounts never pass.
 
 A verified SSH login skips the login screen: the matrix menu runs `AutoLogin`
-([AutoLogin.php](../app/Modules/AutoLogin.php)), which logs the account in. Callers then see
+([AutoLogin.php](../packages/framework/kits/board/app/Modules/AutoLogin.php)), which logs the account in. Callers then see
 "Logged in by SSH."
 
 ### Channels
@@ -158,7 +158,7 @@ Global requests are refused. OpenSSH sends `COLORTERM` only when the client conf
 
 ## RLogin
 
-[RloginConnection.php](../framework/src/Transport/Rlogin/RloginConnection.php). The client opens
+[RloginConnection.php](../packages/framework/src/Transport/Rlogin/RloginConnection.php). The client opens
 with `\0client-user\0server-user\0terminal/speed\0`; the server answers `\0`.
 
 | Field | Used as |
@@ -174,7 +174,7 @@ server-user, the caller gets the login matrix. The handshake times out after ten
 
 ## Web
 
-[WebServer.php](../framework/src/Transport/Web/WebServer.php) serves, on one address:
+[WebServer.php](../packages/framework/src/Transport/Web/WebServer.php) serves, on one address:
 
 | Path | Serves |
 |---|---|
@@ -192,8 +192,8 @@ https` marks the connection secure. Proxy `/ws` as a websocket.
 
 ### The websocket protocol
 
-Between [app.js](../resources/web/assets/app.js) and
-[WebSocketConnection.php](../framework/src/Transport/Web/WebSocketConnection.php):
+Between [app.js](../packages/framework/kits/web/resources/web/assets/app.js) and
+[WebSocketConnection.php](../packages/framework/src/Transport/Web/WebSocketConnection.php):
 
 | Direction | Frame | Content |
 |---|---|---|
@@ -209,7 +209,7 @@ font to fit the window. When the socket closes the page shows a reconnect button
 
 ### `#[Get]` routes
 
-Mark a public method with `#[Get('/path')]` ([Get.php](../framework/src/Web/Get.php)). Its
+Mark a public method with `#[Get('/path')]` ([Get.php](../packages/framework/src/Web/Get.php)). Its
 parameters are injected from the container, and the Amp request is passed as `$request`.
 
 | Return value | Response |
@@ -222,7 +222,7 @@ parameters are injected from the container, and the Amp request is passed as `$r
 ### The status API
 
 The page's sidebar polls these every 15 seconds. Source:
-[StatusApi.php](../app/Web/StatusApi.php).
+[StatusApi.php](../packages/framework/kits/web/app/Web/StatusApi.php).
 
 `GET /api/status`
 
@@ -260,8 +260,8 @@ The values in these examples are illustrative.
 ## The terminal probe
 
 After the transport connects, the `DetectTerminal` step in the connection pipeline calls
-`Terminal::probe()` ([Terminal.php](../framework/src/Terminal/Terminal.php),
-[DetectTerminal.php](../framework/src/Session/Middleware/DetectTerminal.php)). It sends one burst:
+`Terminal::probe()` ([Terminal.php](../packages/framework/src/Terminal/Terminal.php),
+[DetectTerminal.php](../packages/framework/src/Session/Middleware/DetectTerminal.php)). It sends one burst:
 
 | Sequence | Purpose |
 |---|---|

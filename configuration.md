@@ -48,7 +48,7 @@ With `DISCOVERY_CACHE=true`, the list of config files is cached; run `php carrie
 |---|---|---|
 | `ENVIRONMENT` | Tempest | — (`.env.example` sets `local`) |
 | `DISCOVERY_CACHE` | Tempest | — (`.env.example` sets `false`) |
-| `LOG_LEVEL` | [Logger.php](../framework/src/Log/Logger.php) | `info` |
+| `LOG_LEVEL` | [Logger.php](../packages/framework/src/Log/Logger.php) | `info` |
 | `BBS_NAME` | `bbs.config.php` | `The Neon Basement` |
 | `BBS_SYSOP` | `bbs.config.php` | `Sysop` |
 | `BBS_LOCATION` | `bbs.config.php` | `Somewhere on the net` |
@@ -68,7 +68,7 @@ The defaults in this table belong to the app's config files and can differ from 
 
 ## BbsConfig
 
-`Carrier\Config\BbsConfig`, in [BbsConfig.php](../framework/src/Config/BbsConfig.php). This object describes the board itself.
+`Carrier\Config\BbsConfig`, in [BbsConfig.php](../packages/framework/src/Config/BbsConfig.php). This object describes the board itself.
 
 | Field | Type | Default | Used for |
 |---|---|---|---|
@@ -94,9 +94,9 @@ The defaults in this table belong to the app's config files and can differ from 
 | `storagePath` | `?string` | `root_path('storage')` | logs, SSH host keys, door drop files |
 | `resourcePath` | `?string` | `root_path('resources')` | themes, art, bulletins |
 
-`mainMenu` is not read anywhere in the framework or app at the moment. The shipped menus reach `main` by forwarding from `logon` ([Menus.php](../app/Menus.php)).
+`mainMenu` is not read anywhere in the framework or app at the moment. The shipped menus reach `main` by forwarding from `logon` ([Menus.php](../packages/framework/kits/board/app/Menus.php)).
 
-The first account created through the apply screen gets `sysopLevel`; later ones get `newUserLevel` ([Apply.php](../app/Modules/Apply.php)).
+The first account created through the apply screen gets `sysopLevel`; later ones get `newUserLevel` ([Apply.php](../packages/framework/kits/board/app/Modules/Apply.php)).
 
 ### Methods
 
@@ -124,18 +124,18 @@ The shipped `bbs.config.php` adds `50 => Regular (180)` and `200 => Co-Sysop (0)
 
 ## SecurityLevel
 
-`Carrier\Config\SecurityLevel`, in [SecurityLevel.php](../framework/src/Config/SecurityLevel.php). Each entry is keyed in `BbsConfig::$levels` by the lowest security level it covers.
+`Carrier\Config\SecurityLevel`, in [SecurityLevel.php](../packages/framework/src/Config/SecurityLevel.php). Each entry is keyed in `BbsConfig::$levels` by the lowest security level it covers.
 
 | Field | Type | Meaning |
 |---|---|---|
 | `name` | `string` | shown in the user list, System info and `%SD` |
 | `minutes` | `int` | daily time allowance; `0` = unlimited |
 
-Time is counted per calendar day. The menu runner warns at 5 minutes left and logs the caller off at 0 ([MenuRunner.php](../framework/src/Menu/MenuRunner.php)). Doors with `minMinutes` refuse callers with less time left, and the drop file carries the minutes remaining.
+Time is counted per calendar day. The menu runner warns at 5 minutes left and logs the caller off at 0 ([MenuRunner.php](../packages/framework/src/Menu/MenuRunner.php)). Doors with `minMinutes` refuse callers with less time left, and the drop file carries the minutes remaining.
 
 ## ServersConfig
 
-`Carrier\Config\ServersConfig`, in [ServersConfig.php](../framework/src/Config/ServersConfig.php). This object holds the listener addresses. All listeners feed one node manager, so callers on different transports share one board.
+`Carrier\Config\ServersConfig`, in [ServersConfig.php](../packages/framework/src/Config/ServersConfig.php). This object holds the listener addresses. All listeners feed one node manager, so callers on different transports share one board.
 
 | Field | Type | Default | Meaning |
 |---|---|---|---|
@@ -150,13 +150,13 @@ Time is counted per calendar day. The menu runner warns at 5 minutes left and lo
 
 ## DoorsConfig
 
-`Carrier\Door\DoorsConfig`, in [DoorsConfig.php](../framework/src/Door/DoorsConfig.php), has one field: `doors`, a `list<DoorDefinition>` defaulting to `[]`. It lists **external** doors only. Native PHP doors are modules marked `#[Door]` and are discovered without an entry here.
+`Carrier\Door\DoorsConfig`, in [DoorsConfig.php](../packages/framework/src/Door/DoorsConfig.php), has one field: `doors`, a `list<DoorDefinition>` defaulting to `[]`. It lists **external** doors only. Native PHP doors are modules marked `#[Door]` and are discovered without an entry here.
 
 `DoorDefinition` fields: `name`, `title`, `description`, `acs`, `maxNodes`, `minMinutes`, `module`, `command`, `cwd`, `dropFile`, `commType`, `encoding`, `env`, `timeout`, `order`. For their meaning, defaults and the command placeholders, see [doors](doors.md).
 
 ## BoardConfig
 
-`App\Config\BoardConfig`, in [BoardConfig.php](../app/Config/BoardConfig.php). It holds settings for the app's own modules, not the framework's. `board.config.php` returns `new BoardConfig()`, so every field is at its default.
+`App\Config\BoardConfig`, in [BoardConfig.php](../packages/framework/kits/board/app/Config/BoardConfig.php). It holds settings for the app's own modules, not the framework's. `board.config.php` returns `new BoardConfig()`, so every field is at its default.
 
 | Field | Type | Default | Read by |
 |---|---|---|---|
@@ -230,4 +230,4 @@ Add it to the list in `bbs.config.php`:
 pipeline: [BlockAddresses::class, DetectTerminal::class, NightOwls::class, ShowConnectArt::class],
 ```
 
-The step runs before login, so `$session->user` is still `null`. Run code after login with an `#[EventHandler]` for `Carrier\Events\UserLoggedIn` instead, as [CallLog.php](../app/Listeners/CallLog.php) does. See [architecture](architecture.md).
+The step runs before login, so `$session->user` is still `null`. Run code after login with an `#[EventHandler]` for `Carrier\Events\UserLoggedIn` instead, as [CallLog.php](../packages/framework/kits/board/app/Listeners/CallLog.php) does. See [architecture](architecture.md).

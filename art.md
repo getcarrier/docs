@@ -25,8 +25,8 @@ the caller's terminal.
 | `.ans`, `.asc`, `.nfo`, `.diz` | CP437; control bytes other than BS, TAB, LF, CR, SUB and ESC become their IBM glyphs | immediate | filled in place on the drawn picture |
 | `.utf8ans`, `.pipe`, `.txt` | UTF-8 (a file that is not valid UTF-8 is decoded as CP437) | deferred | substituted into the text before drawing |
 
-Source: `EXTENSIONS` and `CP437` in [ArtRepository.php](../framework/src/Art/ArtRepository.php),
-`isCp437()` in [ArtFile.php](../framework/src/Art/ArtFile.php).
+Source: `EXTENSIONS` and `CP437` in [ArtRepository.php](../packages/framework/src/Art/ArtRepository.php),
+`isCp437()` in [ArtFile.php](../packages/framework/src/Art/ArtFile.php).
 
 Every file may contain ANSI escape sequences and pipe colour codes (`|00`–`|31`). Text after a
 SUB byte (`0x1A`) is ignored.
@@ -34,7 +34,7 @@ SUB byte (`0x1A`) is ignored.
 ### Wrap rules
 
 Terminals disagree about what happens after a character lands in the last column. The
-interpreter ([AnsiInterpreter.php](../framework/src/Art/AnsiInterpreter.php)) plays each file
+interpreter ([AnsiInterpreter.php](../packages/framework/src/Art/AnsiInterpreter.php)) plays each file
 with the rule it was written for:
 
 | Rule | Behaviour | Used for |
@@ -46,7 +46,7 @@ The result is a canvas: one character and one attribute per cell. The canvas is 
 autowrap turned off (`ESC[?7l`), one row per line ending in CRLF, then `ESC[0m ESC[?7h`, so a
 full-width row never double-spaces on either kind of terminal. Rows are cropped to the
 terminal's width. Source: `CanvasRenderer::ansi()` in
-[CanvasRenderer.php](../framework/src/Art/CanvasRenderer.php).
+[CanvasRenderer.php](../packages/framework/src/Art/CanvasRenderer.php).
 
 The interpreter understands SGR (`m`), cursor positioning (`H`, `f`, `A`, `B`, `C`, `D`, `G`,
 `d`), `ESC[2J`, `ESC[K`, and save/restore cursor (`s`, `u`). Other escape sequences are skipped.
@@ -67,7 +67,7 @@ Modules and menus ask for art by name (`matrix`, `main`, `login`). The search or
 3. `resources/art/` in the framework package.
 
 The first directory with any match wins. A name with a known extension (`matrix.ans`) or a path
-matches that file exactly. Within the directory, [ArtRepository.php](../framework/src/Art/ArtRepository.php)
+matches that file exactly. Within the directory, [ArtRepository.php](../packages/framework/src/Art/ArtRepository.php)
 picks a file in this order:
 
 | Rule | Example | Effect |
@@ -81,7 +81,7 @@ See [themes](themes.md) for theme directories and parents.
 
 ## How art is drawn
 
-`ArtPresenter::show()` ([ArtPresenter.php](../framework/src/Art/ArtPresenter.php)):
+`ArtPresenter::show()` ([ArtPresenter.php](../packages/framework/src/Art/ArtPresenter.php)):
 
 1. finds the file, reads it and its SAUCE record;
 2. renders it to a canvas and fills [display codes](#placing-display-codes-in-art) (CP437 files),
@@ -96,7 +96,7 @@ See [themes](themes.md) for theme directories and parents.
 
 ## SAUCE
 
-[Sauce.php](../framework/src/Art/Sauce.php) reads and writes SAUCE 00 records:
+[Sauce.php](../packages/framework/src/Art/Sauce.php) reads and writes SAUCE 00 records:
 `[art][0x1A]["COMNT" + 64 bytes per comment][128-byte record]`.
 
 | Field | Meaning in Carrier |
@@ -115,7 +115,7 @@ included.
 ## Pipe codes
 
 Mystic/Renegade-style codes, valid in any string written with `$terminal->write()` /
-`writeln()` and in menu labels. Source: [PipeCodes.php](../framework/src/Terminal/PipeCodes.php).
+`writeln()` and in menu labels. Source: [PipeCodes.php](../packages/framework/src/Terminal/PipeCodes.php).
 
 ### Colours
 
@@ -179,7 +179,7 @@ art. Codes ending in a digit (`%ET1`) are [views](#views), not display codes.
 
 ### Framework codes
 
-Registered in [Mci.php](../framework/src/Art/Mci.php).
+Registered in [Mci.php](../packages/framework/src/Art/Mci.php).
 
 | Code | Value |
 |---|---|
@@ -228,7 +228,7 @@ A code whose resolver throws prints nothing and logs a warning.
 
 ### Board codes
 
-This board adds its own in [BoardCodes.php](../app/Support/BoardCodes.php):
+This board adds its own in [BoardCodes.php](../packages/framework/kits/board/app/Support/BoardCodes.php):
 
 | Code | Value |
 |---|---|
@@ -269,7 +269,7 @@ prints nothing.
 
 In CP437 art the value goes where the code is drawn, in the code's colour, and the shape of
 the picture is kept. The width of the field depends on what follows the code
-(`Mci::place()` in [Mci.php](../framework/src/Art/Mci.php)):
+(`Mci::place()` in [Mci.php](../packages/framework/src/Art/Mci.php)):
 
 | Drawn as | Field | Alignment | What moves |
 |---|---|---|---|
@@ -287,7 +287,7 @@ so the row reflows. Pad with `|$R20%UN` there.
 
 A view is a placeholder for something the BBS draws: an input field, a lightbar, a list. Write
 it in the art as `%` + two letters + a number, e.g. `%ET1`. Source:
-[ViewExtractor.php](../framework/src/Art/ViewExtractor.php), [View.php](../framework/src/Art/View.php).
+[ViewExtractor.php](../packages/framework/src/Art/ViewExtractor.php), [View.php](../packages/framework/src/Art/View.php).
 
 | Drawn as | Result |
 |---|---|
@@ -301,10 +301,10 @@ decided by the code that reads it. In this repository:
 
 | View | Read by | Used for |
 |---|---|---|
-| `VM1` | [MenuRunner.php](../framework/src/Menu/MenuRunner.php) | vertical lightbar: one option per row from the marker down |
-| `HM1` | [MenuRunner.php](../framework/src/Menu/MenuRunner.php) | horizontal lightbar: options side by side from the marker |
-| `ET1`, `ET2` | [Login.php](../app/Modules/Login.php) | handle and password fields on `login` art |
-| `TL1` | [Oneliners.php](../app/Modules/Oneliners.php) | where the oneliner list starts on `oneliners` art |
+| `VM1` | [MenuRunner.php](../packages/framework/src/Menu/MenuRunner.php) | vertical lightbar: one option per row from the marker down |
+| `HM1` | [MenuRunner.php](../packages/framework/src/Menu/MenuRunner.php) | horizontal lightbar: options side by side from the marker |
+| `ET1`, `ET2` | [Login.php](../packages/framework/kits/board/app/Modules/Login.php) | handle and password fields on `login` art |
+| `TL1` | [Oneliners.php](../packages/framework/kits/board/app/Modules/Oneliners.php) | where the oneliner list starts on `oneliners` art |
 
 When the art has no matching view, these modules fall back to plain prompts. A module reads views
 from the `Screen` returned by `art()` or `header()`:
@@ -320,8 +320,8 @@ $field = $screen?->view('ET1');   // View: col, row, width, color(), color(focus
 ## Colour modes
 
 Every colour goes out through one encoder (`Attr::sgr()` in
-[Attr.php](../framework/src/Terminal/Attr.php)). The mode decides how:
-[ColorMode.php](../framework/src/Terminal/ColorMode.php).
+[Attr.php](../packages/framework/src/Terminal/Attr.php)). The mode decides how:
+[ColorMode.php](../packages/framework/src/Terminal/ColorMode.php).
 
 | Mode | Setting value | Bright foreground | Bright background | Dark gray (`\|08`) |
 |---|---|---|---|---|
@@ -390,7 +390,7 @@ Both return `null` when no art with that name exists. Menus show art with `->art
 | `php carrier art:show <art> [--theme=default] [--html=<file>] [--baud=0]` | Render a file or a named art in this terminal. `--html` writes an HTML file instead; `--baud` emulates a line speed. Fills `BN`, `SN`, `BT` and `BL`; other codes stay as written. The colour mode is detected from `$TERM` and `$COLORTERM`. |
 | `php carrier art:info <file>` | Print the SAUCE record, the rendered size and every view with its column, row and width. |
 
-Source: [ArtCommand.php](../framework/src/Console/Commands/ArtCommand.php). Output of `art:info`
+Source: [ArtCommand.php](../packages/framework/src/Console/Commands/ArtCommand.php). Output of `art:info`
 on the stock matrix (colour codes removed, dot leaders shortened):
 
 ```text
@@ -402,7 +402,7 @@ Size .......... 80 x 23
 Type .......... 1/1
 iCE colours ... yes
 Font .......... IBM VGA
-Comments ...... Generated by resources/art-src/build.php. Edit freely
+Comments ...... Generated by tools/art/build.php. Edit freely
 Rendered 23 rows at 80 columns.
   VM1   col 29  row 12  width 4
 ```
@@ -413,10 +413,10 @@ blinking cells get `class="blink"`. The web page's `/api/art/matrix` route uses 
 ## The stock art
 
 The `default` and `amber` themes ship `connect`, `matrix`, `login`, `logon`, `main`, `doors` and
-`logoff` as CP437 `.ans` files with SAUCE records. They are generated by:
+`logoff` as CP437 `.ans` files with SAUCE records. They are generated in this repository by:
 
 ```bash
-php resources/art-src/build.php
+php tools/art/build.php
 ```
 
 The script draws with a small pixel font in half blocks and the same conventions a sysop uses in

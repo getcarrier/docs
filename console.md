@@ -27,6 +27,7 @@ Failures return exit code `1` (Tempest's `ExitCode::ERROR`); success is `0`.
 | Command | Does |
 |---|---|
 | [`serve`](#serve) | start the listeners and run the board |
+| [`install`](#install) | copy a kit, or run a package's installer |
 | [`migrate`](#migrate) | run database migrations, optionally fresh and seeded |
 | [`db:seed`](#dbseed) | run the database seeders |
 | [`user:list`](#userlist) | list accounts |
@@ -42,11 +43,10 @@ Failures return exit code `1` (Tempest's `ExitCode::ERROR`); success is `0`.
 | [`make:door`](#makedoor) | generate a native door class |
 | [`about`](#about) | print the board's configuration |
 
-Source: [framework/src/Console/Commands](../framework/src/Console/Commands). The app defines no
+Source: [framework/src/Console/Commands](../packages/framework/src/Console/Commands). The app defines no
 commands of its own.
 
-The listing also shows commands that come with the installed Tempest packages (`install`,
-`completion:*`, `container:show`, `discovery:*`, `make:config`, `make:migration`, `make:model`
+The listing also shows commands that come with the installed Tempest packages (`completion:*`, `container:show`, `discovery:*`, `make:config`, `make:migration`, `make:model`
 and other `make:*` generators, `schedule:*`, `tail:logs`, `generate:typescript-types`). Carrier
 doesn't document them; `discovery:generate` is covered in [deployment](deployment.md). The
 listing prints Tempest's description for `about` ("Shows insights about the application"), but
@@ -80,8 +80,30 @@ php carrier serve --telnet=127.0.0.1:2323 --ssh=off --rlogin=off --web=127.0.0.1
 
 On start it prints the board name, Carrier version, PHP version and node count, then logs one
 `<name> listening on <address>` line per listener. On a signal it tells every caller the system
-is going down and disconnects them. Source: [ServeCommand.php](../framework/src/Console/Commands/ServeCommand.php),
-[ServerManager.php](../framework/src/Session/ServerManager.php).
+is going down and disconnects them. Source: [ServeCommand.php](../packages/framework/src/Console/Commands/ServeCommand.php),
+[ServerManager.php](../packages/framework/src/Session/ServerManager.php).
+
+## install
+
+Copy one of the framework's kits into the project, or run an installer a package or the board
+declares with `#[Installer]`.
+
+```
+install [name] [--force]
+```
+
+| Argument | Meaning |
+|---|---|
+| `name` | `board`, `web`, `games`, `amber`, or another installer's name. Without it, the command lists them all and marks the installed kits. |
+| `--force` | Replace files that already exist. Without it, they're kept and listed. |
+
+```bash
+php carrier install games
+```
+
+A kit that needs `board` installs it first if `app/Menus.php` is missing. Carrier's `install`
+takes over the name of Tempest's built-in command. It refuses to run in the Carrier repository
+itself. See [kits](kits.md).
 
 ## migrate
 
@@ -103,12 +125,12 @@ php carrier migrate --fresh --seed
 ```
 
 Prints `Migrated <name>` for each migration run and `Dropped <table>` for each table dropped.
-Source: [MigrateCommand.php](../framework/src/Console/Commands/MigrateCommand.php).
+Source: [MigrateCommand.php](../packages/framework/src/Console/Commands/MigrateCommand.php).
 
 ## db:seed
 
 Run every discovered `DatabaseSeeder` (Tempest's `SeederConfig`). The app's
-[`BoardSeeder`](../app/Seeders/BoardSeeder.php) creates conferences and areas, a welcome
+[`BoardSeeder`](../packages/framework/kits/board/app/Seeders/BoardSeeder.php) creates conferences and areas, a welcome
 thread, a poll and oneliners, skipping whatever already exists.
 
 ```bash
@@ -207,7 +229,7 @@ php carrier art:show main --theme=amber --baud=2400
 php carrier art:show resources/themes/default/art/logon.ans --html=logon.html
 ```
 
-Source: [ArtCommand.php](../framework/src/Console/Commands/ArtCommand.php).
+Source: [ArtCommand.php](../packages/framework/src/Console/Commands/ArtCommand.php).
 
 ## art:info
 
@@ -238,7 +260,7 @@ problem found:
 - a `module()` class that does not exist
 
 It exits `1` if it finds any problem, so it works as a CI check. Source:
-[MenuCommand.php](../framework/src/Console/Commands/MenuCommand.php).
+[MenuCommand.php](../packages/framework/src/Console/Commands/MenuCommand.php).
 
 ## ssh:keygen
 
@@ -257,7 +279,7 @@ fingerprints and for rotating keys.
 | `storage/keys/ssh_host_rsa.pem` | RSA private key, PEM | `0600` |
 
 The directory is created `0700`. `--force` replaces both keys; callers who saved the old
-fingerprint get a host-key warning. Source: [HostKeys.php](../framework/src/Transport/Ssh/HostKeys.php).
+fingerprint get a host-key warning. Source: [HostKeys.php](../packages/framework/src/Transport/Ssh/HostKeys.php).
 
 ## make:module
 
