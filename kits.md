@@ -186,13 +186,13 @@ checks that reinstalling keeps existing files, calls in over telnet to apply as 
 and loads the web terminal.
 
 The `Split packages` workflow ([split.yml](../.github/workflows/split.yml)) pushes
-`packages/framework` and `skeleton/` to their own read-only repositories on every push to `main`
-and every `v*` tag, the way Tempest's `subsplit-packages.yml` does. It does nothing until two
+`packages/framework`, `skeleton/` and `docs/` to their own read-only repositories on every push
+to `main` and every `v*` tag, the way Tempest's `subsplit-packages.yml` does. It does nothing until two
 things are set in the repository settings:
 
 | Setting | Kind | Value |
 |---|---|---|
-| `SPLIT_ORG` | variable | the GitHub organization that holds `framework` and `app` |
+| `SPLIT_ORG` | variable | the GitHub organization that holds `framework`, `app` and `docs` |
 | `SPLIT_TOKEN` | secret | a token that can push to those repositories |
 
 `packages/framework/composer.json` aliases `dev-main` to `0.2.x-dev`, so the starter project's

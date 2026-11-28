@@ -26,7 +26,7 @@ Tempest scans every discovery location (`app/` and the framework package) for fi
 
 When no file returns a config class, the container builds it from its constructor defaults. The framework ships no config files of its own, so the defaults below apply until the app overrides them.
 
-**Load order.** When two files return the same class, the one loaded last wins. Tempest ([LoadConfig.php](../vendor/tempest/core/src/Kernel/LoadConfig.php)) sorts files by suffix, then by path:
+**Load order.** When two files return the same class, the one loaded last wins. Tempest ([LoadConfig.php](https://github.com/tempestphp/tempest-framework/blob/3.x/packages/core/src/Kernel/LoadConfig.php)) sorts files by suffix, then by path:
 
 | Priority (later wins) | Suffix | Loaded when `ENVIRONMENT` is |
 |---|---|---|
@@ -38,7 +38,7 @@ When no file returns a config class, the container builds it from its constructo
 
 So `app/Config/bbs.local.config.php` replaces `bbs.config.php` on a development machine without touching the shared file. Files under `vendor/` load first and lose to anything in the app.
 
-With `DISCOVERY_CACHE=true`, the list of config files is cached; run `php carrier discovery:generate` after adding one. See [deployment](deployment.md).
+With `CONFIG_CACHE` on (the default when `ENVIRONMENT=production`), Tempest caches the list of config files in `.carrier/cache/config`; delete that directory after adding one. See [deployment](deployment.md).
 
 ## Environment variables
 
@@ -81,7 +81,7 @@ The defaults in this table belong to the app's config files and can differ from 
 | `startMenu` | `string` | `'matrix'` | the menu every connection starts in, after the pipeline |
 | `mainMenu` | `string` | `'main'` | the name of the main menu |
 | `pipeline` | `list<class-string>` | `[BlockAddresses::class, DetectTerminal::class]` | steps each connection passes before `startMenu` ([below](#the-connection-pipeline)) |
-| `blockedAddresses` | `list<string>` | `[]` | callers refused by `BlockAddresses`: exact IP, `prefix*`, or IPv4 CIDR |
+| `blockedAddresses` | `list<string>` | `[]` | callers refused by `BlockAddresses`: exact IP, `prefix*`, or an IPv4 or IPv6 CIDR range |
 | `theme` | `string` | `'default'` | the theme for callers who have not picked one ([themes](themes.md)) |
 | `menuStyle` | `string` | `'lightbar'` | `'lightbar'` or `'hotkey'`, for menus and users that set none ([menus](menus.md#hotkey-and-lightbar-menus)) |
 | `idleTimeout` | `int` | `600` | seconds without a key before the caller is disconnected; `0` disables |
@@ -145,6 +145,10 @@ Time is counted per calendar day. The menu runner warns at 5 minutes left and lo
 | `web` | `?string` | `'0.0.0.0:8080'` | HTTP + websocket listener; `null` disables it |
 | `sshGuestUsers` | `list<string>` | `['new', 'guest', 'bbs']` | SSH usernames let in without a password; they land at the matrix to apply or log in |
 | `sshBanner` | `string` | `''` | text sent as the SSH auth banner before login |
+| `trustedProxies` | `list<string>` | `[]` | reverse proxies in front of the web listener (exact address, `prefix*` or CIDR). Only requests from these may set `X-Forwarded-For` and `X-Forwarded-Proto`; the board's config reads `WEB_TRUSTED_PROXIES` (comma-separated) |
+| `maxConnectionsPerAddress` | `int` | `8` | open connections one address may hold across all transports; `0` = no limit; the board's config reads `MAX_CONNECTIONS_PER_ADDRESS` |
+| `maxPendingSsh` | `int` | `32` | SSH connections that may be mid-handshake or unauthenticated at once; `0` = no limit |
+| `sshLoginGrace` | `int` | `60` | seconds an SSH client has to finish the handshake and authenticate |
 
 `php carrier serve --telnet=… --ssh=… --rlogin=… --web=…` overrides an address for one run. The values `off`, `no`, `false` and `0` disable a listener. See [console](console.md) and [transports](transports.md).
 
@@ -164,7 +168,7 @@ Time is counted per calendar day. The menu runner warns at 5 minutes left and lo
 | `handlePattern` | `string` (regex) | `'/^[A-Za-z0-9][A-Za-z0-9 _.\-]{1,23}$/'` | Apply: allowed handles |
 | `reservedHandles` | `list<string>` | `['new', 'guest', 'bbs', 'sysop', 'all', 'system']` | Apply: refused handles (case-insensitive) |
 | `newUserQuestions` | `list<string>` | `['real_name', 'location']` | Apply: extra questions, from `real_name`, `location`, `email` |
-| `minPasswordLength` | `int` | `6` | Apply |
+| `minPasswordLength` | `int` | `8` | Apply |
 | `oneliners` | `int` | `10` | Oneliners: how many to show |
 | `onelinerLength` | `int` | `64` | Oneliners: maximum length |
 | `lastCallers` | `int` | `10` | Last callers: how many to show |

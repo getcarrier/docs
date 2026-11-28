@@ -8,7 +8,7 @@ process disconnects every caller.
 
 ## Requirements
 
-- PHP 8.5 CLI with `gmp`, `mbstring`, `openssl`, `pdo_sqlite` and `sodium`
+- PHP 8.5 CLI with `gmp`, `intl`, `mbstring`, `openssl`, `pdo_sqlite` and `sodium`
   (from [framework/composer.json](../packages/framework/composer.json))
 - Composer
 - `pcntl`, for clean shutdown. `serve` waits on `SIGINT`/`SIGTERM` with Amp's `trapSignal()`,
@@ -172,11 +172,18 @@ static files from `resources/web`
 ([app.js](../packages/framework/kits/web/resources/web/assets/app.js)), so the proxy has to pass websocket upgrades for
 `/ws`.
 
-Bind the web listener to loopback (`WEB_ADDRESS=127.0.0.1:8080`). The web server takes the
-caller's address from the first entry of `X-Forwarded-For` whenever that header is present,
-and marks the session secure when `X-Forwarded-Proto` is `https`. Exposed directly, a caller
-could set those headers to dodge `blockedAddresses` or pass a `SC` (secure connection) ACS
-check.
+Bind the web listener to loopback (`WEB_ADDRESS=127.0.0.1:8080`) and name the proxy as trusted:
+
+```ini
+WEB_TRUSTED_PROXIES=127.0.0.1
+```
+
+The web server ignores `X-Forwarded-For` and `X-Forwarded-Proto` unless the request comes from
+an address in `trustedProxies`. From a trusted proxy, the caller's address is the right-most
+`X-Forwarded-For` entry that isn't itself a trusted proxy, and `X-Forwarded-Proto: https` marks
+the session secure for the `SC` access check. Without the setting, every web caller appears to
+come from the proxy's address, which then counts against `maxConnectionsPerAddress` for all of
+them.
 
 Caddy (websockets are proxied automatically):
 
@@ -241,9 +248,12 @@ return new BbsConfig(
 The port is stripped before matching. Restart the board after editing. Keep
 `BlockAddresses::class` in `pipeline` if you set your own pipeline.
 
-Repeated wrong passwords from one address are throttled separately: after 5 failures within 300
-seconds, further attempts are refused until those failures age out
-([Authenticator.php](../packages/framework/src/Auth/Authenticator.php)).
+Repeated wrong passwords are throttled separately
+([Authenticator.php](../packages/framework/src/Auth/Authenticator.php)): 10 failures from one host
+within 10 minutes refuse that host until they age out, and after 3 failures on one handle every
+further attempt on it waits longer, up to 30 seconds. Callers are also limited to
+`maxConnectionsPerAddress` open connections each (default 8); see
+[configuration](configuration.md#serversconfig).
 
 ## 9. Logs
 

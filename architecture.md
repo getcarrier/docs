@@ -215,7 +215,10 @@ current call's row.
 | Minutes per day | `SecurityLevel::$minutes` for the caller's level; `0` means unlimited | `Session::minutesLeft()`, `MenuRunner::timeIsUp()`. Warns at 5 minutes left, logs off at 0. |
 | Players per door | `DoorDefinition::$maxNodes` (`0` = no limit) | `DoorManager::launch()` |
 | Minutes needed to enter a door | `DoorDefinition::$minMinutes` | `DoorManager::launch()` |
-| Failed logins | 5 failures per address within 300 seconds, then refused until they age out | [`Authenticator::attempt()`](../packages/framework/src/Auth/Authenticator.php) |
+| Failed logins | 10 failures from one host (any port) within 10 minutes, then refused until they age out. After 3 failures on one handle, each further attempt on it waits 1, 2, 4 … up to 30 seconds. Every failure waits 1 second before answering. | [`Authenticator::attempt()`](../packages/framework/src/Auth/Authenticator.php) |
+| Connections per address | `ServersConfig::$maxConnectionsPerAddress` (default 8, across all transports) | [`ConnectionLimiter`](../packages/framework/src/Transport/ConnectionLimiter.php), in each listener |
+| SSH handshakes | `ServersConfig::$maxPendingSsh` unauthenticated at once (default 32); each must authenticate within `$sshLoginGrace` seconds (default 60) | `SshServer`, `SshConnection` |
+| Unread input | 64 KiB per caller. Listeners stop reading the socket while it is full, and SSH grants window credit only as the session reads, so a flood backs up in the caller's own connection. Input is decoded 4 KiB at a time and typeahead is capped at 1024 keys. | [`InputBuffer`](../packages/framework/src/Transport/InputBuffer.php), `Terminal` |
 
 ## Shutdown
 

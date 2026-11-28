@@ -295,7 +295,7 @@ header and a greeting, pauses, and returns `null`. It prints the line to add it 
 ```bash
 php carrier make:module rumor-mill
 # Created app/Modules/RumorMill.php
-# Add it to a menu: $menu->option('X', 'RumorMill')->module(RumorMill::class);
+# Add it to a menu in app/Menus.php: $menu->option('X', 'RumorMill')->module(Modules\RumorMill::class);
 ```
 
 See [modules](modules.md).

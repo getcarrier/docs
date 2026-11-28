@@ -133,9 +133,16 @@ RSA  …  SHA256:W0ej4vS4bVhKyahCLLfMbpjmIVwsrDOofjQTMTv6d6Q
 
 Public keys are not accepted. A failure answers `password,keyboard-interactive`; the seventh
 failure on one connection disconnects. Password checks go through the same throttle as the telnet login
-([Authenticator.php](../packages/framework/src/Auth/Authenticator.php)): five failures from one address
-within five minutes make every attempt from that address fail until the oldest is five minutes
-old. A successful login clears the address's failures. Locked accounts never pass.
+([Authenticator.php](../packages/framework/src/Auth/Authenticator.php)): ten failures from one host,
+whatever port each connection used, within ten minutes make every attempt from that host fail
+until they age out, and repeated failures on one handle add a growing delay. A successful login
+clears both. Locked accounts never pass.
+
+A client has `sshLoginGrace` seconds (default 60) from connecting to finish authenticating, and at
+most `maxPendingSsh` connections (default 32) may be unauthenticated at once. Channel messages
+before authentication, or without an open session channel, end the connection. The session
+channel's window is 64 KiB and is topped up only as the board reads the caller's input; a client
+that sends past it is disconnected.
 
 A verified SSH login skips the login screen: the matrix menu runs `AutoLogin`
 ([AutoLogin.php](../packages/framework/kits/board/app/Modules/AutoLogin.php)), which logs the account in. Callers then see
@@ -187,8 +194,10 @@ In `.html` files these placeholders are replaced: `{{ bbs.name }}`, `{{ bbs.syso
 board's `hostname` plus the listener's port). HTML is served `no-cache`; other files are cached
 for an hour.
 
-Behind a reverse proxy, `X-Forwarded-For` sets the caller's address and `X-Forwarded-Proto:
-https` marks the connection secure. Proxy `/ws` as a websocket.
+Behind a reverse proxy, list the proxy in `trustedProxies` (`WEB_TRUSTED_PROXIES`); then
+`X-Forwarded-For` sets the caller's address and `X-Forwarded-Proto: https` marks the connection
+secure. From any other address both headers are ignored. Proxy `/ws` as a websocket. A websocket
+message or frame may be at most 64 KiB.
 
 ### The websocket protocol
 

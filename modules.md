@@ -24,7 +24,7 @@ A module is one BBS feature (oneliners, the message reader, the user editor), wr
 
    ```
    Created app/Modules/Rumors.php
-   Add it to a menu: $menu->option('X', 'Rumors')->module(Rumors::class);
+   Add it to a menu in app/Menus.php: $menu->option('X', 'Rumors')->module(Modules\Rumors::class);
    ```
 
 2. Fill in `handle()`. The generated file already extends `Carrier\Menu\Module` and has a working `handle()`. This version reads a random line from `resources/rumors.txt`:

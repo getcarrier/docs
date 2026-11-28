@@ -8,7 +8,7 @@ browser. Then you rename the board and add a menu option of your own. It takes a
 | Requirement | Check with |
 |---|---|
 | PHP 8.5 or newer, CLI | `php -v` |
-| Extensions `gmp`, `mbstring`, `openssl`, `pdo_sqlite`, `sodium` | `php -m` |
+| Extensions `gmp`, `intl`, `mbstring`, `openssl`, `pdo_sqlite`, `sodium` | `php -m` |
 | Extension `pcntl`, so Ctrl-C shuts the server down cleanly | `php -m` |
 | Composer 2 | `composer -V` |
 | A telnet or SSH client, or just a browser | |
@@ -43,7 +43,7 @@ php carrier serve
 ```
 
 ```text
-The Neon Basement on Carrier 0.2.0 · PHP 8.5.13 · 16 nodes
+My Board on Carrier 0.2.0 · PHP 8.5.13 · 16 nodes
 04:54:35 NOTICE  telnet listening on 0.0.0.0:2323
 04:54:35 INFO    ssh host key ED25519 SHA256:LSZ5zqmB6djzCtHRzFqhy2cqHJ0t5CR0LCAWWnsS24k
 04:54:35 INFO    ssh host key RSA SHA256:W0ej4vS4bVhKyahCLLfMbpjmIVwsrDOofjQTMTv6d6Q
@@ -67,7 +67,8 @@ You get the connect screen. Press a key and the login matrix appears:
 
 ![The login matrix](images/matrix.png)
 
-Choose **Apply for an account** and answer the questions. The first account created on a board
+Choose **Apply for an account** and answer the questions: a handle, a password (8 characters or
+more) twice, then your real name and location, both optional. The first account created on a board
 becomes the sysop, so the board tells you "You are the first user, so you are the sysop." After
 that you land in the logon sequence and then the main menu:
 
@@ -113,7 +114,7 @@ php carrier make:module Rumors
 
 ```text
 Created app/Modules/Rumors.php
-Add it to a menu: $menu->option('X', 'Rumors')->module(Rumors::class);
+Add it to a menu in app/Menus.php: $menu->option('X', 'Rumors')->module(Modules\Rumors::class);
 ```
 
 Open `app/Menus.php` and add an option to the `main` menu, above the Goodbye line. **R** is free:

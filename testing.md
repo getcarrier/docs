@@ -41,8 +41,8 @@ composer test:skeleton
 
 This runs [tools/skeleton/test.sh](../tools/skeleton/test.sh). It builds a new board from
 `skeleton/` and `packages/framework/` in a temporary folder, the way `composer create-project`
-will. Then it installs the `games` and `amber` kits, checks that reinstalling keeps changed
-files, starts the board on ports 2391 (telnet) and 8091 (web), applies as the first caller over
+will. Then it installs the `games` and `amber` kits, checks that reinstalling reports existing
+files as kept, starts the board on ports 2391 (telnet) and 8091 (web), applies as the first caller over
 telnet, and loads the web terminal. Set `KEEP=1` to keep the folder.
 
 ```text
@@ -66,8 +66,10 @@ tests/
   Support/
     TestServer.php      runs `php carrier serve` on free ports, once per run
     BbsClient.php       a scripted telnet caller with a virtual screen
-  Unit/                 CP437, keys, pipe codes, telnet, SAUCE, ANSI, ACS, SSH, drop files
-  Feature/              TelnetFlowTest (apply, post, log off, two nodes), TransportsTest (SSH, rlogin, web)
+  Unit/                 CP437, keys, pipe codes, telnet, SAUCE, ANSI, ACS, SSH, drop files, kits,
+                        addresses, the input buffer, login throttling
+  Feature/              TelnetFlowTest (apply, post, log off, two nodes), TransportsTest (SSH, rlogin, web),
+                        HardeningTest (input floods, connection caps)
 ```
 
 ### Helpers in tests/Pest.php
