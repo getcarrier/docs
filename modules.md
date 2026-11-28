@@ -197,19 +197,47 @@ Text is UTF-8 everywhere inside the BBS. To show a string the caller typed insid
 
 | Method | Returns |
 |---|---|
-| `readKey(?float $timeout = null, ?Cancellation $cancellation = null): ?Key` | the next key; `null` when `$timeout` seconds pass |
+| `readKey(?float $timeout = null, ?Cancellation $cancellation = null): ?Key` | the next key; `null` when `$timeout` seconds pass. Clicks and taps are dropped |
+| `readInput(?float $timeout = null, ?Cancellation $cancellation = null): Key\|Mouse\|null` | the next key, click, tap or wheel turn; see [Clicks and taps](#clicks-and-taps) |
 | `hasKey(): bool` | whether a key is waiting, without blocking (for game loops) |
 | `flushInput(): void` | discard typed-ahead keys |
 | `readLine(int $max = 60, ?string $mask = null, string $default = '', ?string $allow = null, bool $upper = false, bool $escapable = false, ?int $field = null, ?string $fieldColor = '\|15\|17'): ?string` | a line of input; `null` on Escape when `$escapable` |
 | `ask(string $prompt, int $max = 60, string $default = '', ?string $allow = null, bool $escapable = false): ?string` | write `$prompt`, then `readLine()` |
 | `password(string $prompt, int $max = 40): string` | `readLine()` echoing `$passwordChar` |
 | `confirm(string $question, bool $default = true): bool` | a Y/N answer; Enter takes `$default` |
-| `hotkey(string $keys, bool $escapable = false, ?Cancellation $cancellation = null): ?string` | one of `$keys`, upper-cased; `"\r"` for Enter when `$keys` contains `"\r"`; `null` on Escape when `$escapable` |
-| `pause(?string $prompt = null): void` | show the pause prompt and wait for a key |
+| `hotkey(string $keys, bool $escapable = false, ?Cancellation $cancellation = null): ?string` | one of `$keys`, upper-cased; `"\r"` for Enter, or for a click or tap, when `$keys` contains `"\r"`; `null` on Escape when `$escapable` |
+| `pause(?string $prompt = null): void` | show the pause prompt and wait for a key, a click or a tap |
 
 `readLine()` editing: Backspace, Delete and Left erase a character; Ctrl-U and Ctrl-X clear the line; Ctrl-W deletes a word. `$allow` is a regex character class such as `'A-Za-z0-9_'`. `$field` draws an input box `$field` characters wide in `$fieldColor`.
 
 `readKey()` throws `Carrier\Terminal\Disconnected` when the caller hangs up or the idle timeout passes. It throws Amp's `CancelledException` when `$cancellation` fires. Pass `$session->interruption()` to give up the wait when a node message arrives, as the menu runner does. Let `Disconnected` propagate; the node manager handles it.
+
+### Clicks and taps
+
+Terminals that report the mouse send clicks, taps and wheel turns as SGR mouse reports. The web
+terminal does, so a caller on a phone can tap. `DetectTerminal` turns tracking on with
+`enableMouse()` when `TerminalInfo::$mouse` is true, which the web transport sets; on other
+terminals nothing changes.
+
+| Method | Effect |
+|---|---|
+| `enableMouse(): self` | ask the terminal to report clicks (`CSI ?1000h ?1006h`), when `TerminalInfo::$mouse` is true |
+| `disableMouse(): self` | stop the reports |
+| `mouseEnabled(): bool` | whether reports are on |
+
+`readInput()` returns a `Carrier\Terminal\Mouse` with `col` and `row` (1-based), `isClick()` (a
+left press or a tap, whatever modifiers are held), `isWheelUp()` and `isWheelDown()`. The lightbar,
+the picker, generated hotkey menus, `pause()` and `hotkey()` with Enter already handle them. The
+door manager turns reports off while an external door has the connection. Source:
+[Mouse.php](../packages/framework/src/Terminal/Mouse.php).
+
+```php
+$event = $terminal->readInput();
+
+if ($event instanceof Mouse && $event->isClick() && $event->row === 10) {
+    // the caller tapped line 10
+}
+```
 
 ### Properties
 
@@ -269,6 +297,8 @@ run(?Cancellation $cancellation = null, array $passKeys = []): int|Key|null
 | Enter | picks the focused item |
 | Escape | returns `null` |
 | a key in `$passKeys` (`KeyCode` or character) | returned as a `Key` |
+| a click or tap on an item | picks it |
+| the mouse wheel | moves up or down |
 
 `$items` is a list of `LightbarItem`:
 
@@ -295,6 +325,8 @@ draw(): void
 | Enter | returns the row index |
 | Escape / `Q` | returns `null` |
 | a key in `$passKeys` | returned as a `Key` |
+| a click or tap on a row | returns that row's index |
+| the mouse wheel | moves up or down |
 
 From [Settings.php](../packages/framework/kits/board/app/Modules/Settings.php):
 

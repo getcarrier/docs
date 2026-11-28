@@ -44,7 +44,7 @@ php carrier serve
 ```
 
 ```text
-My Board on Carrier 0.2.1 · PHP 8.5.13 · 16 nodes
+My Board on Carrier 0.2.2 · PHP 8.5.13 · 16 nodes
 04:54:35 NOTICE  telnet listening on 0.0.0.0:2323
 04:54:35 INFO    ssh host key ED25519 SHA256:LSZ5zqmB6djzCtHRzFqhy2cqHJ0t5CR0LCAWWnsS24k
 04:54:35 INFO    ssh host key RSA SHA256:W0ej4vS4bVhKyahCLLfMbpjmIVwsrDOofjQTMTv6d6Q

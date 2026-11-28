@@ -123,6 +123,8 @@ The style comes from the first of these that is set:
 
 A menu falls back to hotkeys when the caller's terminal did not answer the ANSI probe, or when its art has no `%VM1`/`%HM1` marker. The lightbar remembers its position per menu for the rest of the call.
 
+On terminals that report the mouse, such as the web terminal on a phone, a click or tap on a lightbar item picks it, and so does a tap on a line of a generated hotkey menu. Hotkey menus drawn entirely by their art have no item positions, so only their keys work. See [modules](modules.md#clicks-and-taps).
+
 Without art, the runner generates the screen: a header box with the board name and menu title, then the options in `columns()` columns (default 2; one column below 60 terminal columns). Theme strings shape every part:
 
 | Theme key | Used for | Placeholders |

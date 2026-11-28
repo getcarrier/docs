@@ -216,9 +216,22 @@ Between [app.js](../packages/framework/kits/web/resources/web/assets/app.js) and
 | server → browser | binary | screen output, UTF-8 with ANSI escapes |
 
 The server waits up to three seconds for `hello`, then uses 80×24. The session's terminal type is
-`xterm.js` and its encoding UTF-8, so the probe does not test the encoding. The page's xterm.js
-uses the VGA palette and the *Web437 IBM VGA 8x16* font, and keeps an 80×25 grid, scaling the
-font to fit the window. When the socket closes the page shows a reconnect button.
+`xterm.js` and its encoding UTF-8, so the probe does not test the encoding. The session also
+reports clicks and taps (`TerminalInfo::$mouse`), so the board turns SGR mouse tracking on and
+clicks reach the server as `CSI < 0 ; col ; row M` in the keystroke stream.
+
+The page's xterm.js uses the VGA palette and the *Web437 IBM VGA 8x16* font and keeps an 80×25
+grid. It uses 16px or 32px when the window has room, and scales the whole screen down when it
+doesn't, so all 80 columns fit a phone. On touch screens
+([app.js](../packages/framework/kits/web/resources/web/assets/app.js)):
+
+- a key bar sends Esc, Tab, the arrows, Backspace and Enter, with a Ctrl key that applies to the
+  next key, a key that opens the phone keyboard, and a full-screen key;
+- taps go to the board as clicks, worked out from the scaled screen, and don't open the phone
+  keyboard;
+- the screen refits when the phone rotates or its keyboard opens.
+
+When the socket closes the page shows a reconnect button.
 
 ### `#[Get]` routes
 
