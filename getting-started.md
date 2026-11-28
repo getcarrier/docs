@@ -18,16 +18,17 @@ too.
 
 ## 1. Create the board
 
-A board starts from the starter project, `carrier/app`. Once it's on Packagist, this is the
-whole step:
+A board starts from the starter project, `carrier/app`:
 
 ```bash
 composer create-project carrier/app my-board
 ```
 
-It isn't published yet, so for now build it from a checkout of the Carrier repository. Follow
-[Create a board](kits.md#create-a-board): it's six commands. Either way you end up in
-`my-board/` with:
+```bash
+cd my-board
+```
+
+You now have:
 
 - `.env`, copied from `.env.example`
 - the `board` and `web` kits copied into `app/` and `resources/`

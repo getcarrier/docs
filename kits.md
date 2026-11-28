@@ -17,51 +17,24 @@ to `laravel/framework`.
 
 ## Create a board
 
-Once `carrier/app` and `carrier/framework` are on Packagist, one command will make a board:
-
 ```bash
 composer create-project carrier/app my-board
 ```
 
-They aren't published yet. Until then, build from a checkout of this repository. From the folder
-that holds the checkout:
-
-```bash
-git clone https://github.com/getcarrier/carrier
-```
-
-```bash
-composer create-project carrier/app my-board --repository='{"type":"path","url":"carrier/skeleton","options":{"symlink":false}}' --stability=dev --no-install --no-scripts
-```
-
-```bash
-cd my-board
-```
-
-```bash
-composer config repositories.framework '{"type":"path","url":"../carrier/packages/framework","options":{"symlink":false}}'
-```
-
-```bash
-composer install
-```
-
-```bash
-composer run-script post-create-project-cmd
-```
-
-`--repository` only covers the download of the starter project. That's why the framework's
-path repository is added before `composer install`, and why the post-create scripts run as a
-separate step.
-
-The post-create scripts do four things:
+Composer downloads the starter project and `carrier/framework` from Packagist, then runs the
+starter project's post-create scripts:
 
 1. copy `.env.example` to `.env`
 2. `php carrier install board`
 3. `php carrier install web`
 4. `php carrier migrate --seed`
 
-Then `php carrier serve` starts the board. Continue with [getting started](getting-started.md#2-start-the-board).
+Then `cd my-board` and `php carrier serve` start the board. Continue with
+[getting started](getting-started.md#2-start-the-board).
+
+To build a board from a checkout of this repository instead, for example to try unreleased
+changes, see [Testing the starter project](testing.md#test-the-starter-project): `composer
+test:skeleton` does exactly that, and `KEEP=1` keeps the board it builds.
 
 ## Add a kit
 

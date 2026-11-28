@@ -43,7 +43,14 @@ announce `DoorEntered` / `DoorExited` events. Source:
    use Carrier\Session\Session;
    use Carrier\Terminal\Terminal;
 
-   #[Door('rocket', title: 'Rocket', description: 'Land it gently.', acs: 'SL20', maxNodes: 4, order: 4)]
+   #[Door(
+       'rocket',
+       title: 'Rocket',
+       description: 'Land it gently.',
+       acs: 'SL20',
+       maxNodes: 4,
+       order: 4,
+   )]
    final class Rocket extends DoorGame
    {
        protected function key(): string { return 'rocket'; }
