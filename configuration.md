@@ -149,6 +149,7 @@ Time is counted per calendar day. The menu runner warns at 5 minutes left and lo
 | `maxConnectionsPerAddress` | `int` | `8` | open connections one address may hold across all transports; `0` = no limit; the board's config reads `MAX_CONNECTIONS_PER_ADDRESS` |
 | `maxPendingSsh` | `int` | `32` | SSH connections that may be mid-handshake or unauthenticated at once; `0` = no limit |
 | `sshLoginGrace` | `int` | `60` | seconds an SSH client has to finish the handshake and authenticate |
+| `proxyProtocol` | `list<string>` | `[]` | listeners (`telnet`, `ssh`, `rlogin`) behind a TCP proxy that sends the PROXY protocol header (v1 or v2). On these the header is required and sets the caller's address; the board's config reads `PROXY_PROTOCOL` (comma-separated). See [deployment](deployment.md#behind-a-tcp-proxy) |
 
 `php carrier serve --telnet=… --ssh=… --rlogin=… --web=…` overrides an address for one run. The values `off`, `no`, `false` and `0` disable a listener. See [console](console.md) and [transports](transports.md).
 

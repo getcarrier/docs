@@ -248,6 +248,21 @@ return new BbsConfig(
 The port is stripped before matching. Restart the board after editing. Keep
 `BlockAddresses::class` in `pipeline` if you set your own pipeline.
 
+### Behind a TCP proxy
+
+When telnet or SSH reach the board through a TCP proxy (HAProxy, nginx's `stream` module, Fly.io's
+`proxy_proto` handler), every caller would appear to come from the proxy. Have the proxy send the
+PROXY protocol header and list those listeners:
+
+```ini
+PROXY_PROTOCOL=telnet,ssh
+```
+
+On a listed listener the header is required: the board reads it before anything else, takes the
+caller's address from it, and drops connections that don't start with one. List a listener only
+when the proxy is the sole way to reach it, or anyone could claim any address. Both v1 and v2
+headers are accepted ([ProxyProtocol.php](../packages/framework/src/Transport/ProxyProtocol.php)).
+
 Repeated wrong passwords are throttled separately
 ([Authenticator.php](../packages/framework/src/Auth/Authenticator.php)): 10 failures from one host
 within 10 minutes refuse that host until they age out, and after 3 failures on one handle every

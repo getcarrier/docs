@@ -138,6 +138,10 @@ whatever port each connection used, within ten minutes make every attempt from t
 until they age out, and repeated failures on one handle add a growing delay. A successful login
 clears both. Locked accounts never pass.
 
+Behind a TCP proxy, list `ssh` (and `telnet`, `rlogin`) in `proxyProtocol`: the board then reads the
+PROXY protocol header before the version exchange and uses its address. See
+[deployment](deployment.md#behind-a-tcp-proxy).
+
 A client has `sshLoginGrace` seconds (default 60) from connecting to finish authenticating, and at
 most `maxPendingSsh` connections (default 32) may be unauthenticated at once. Channel messages
 before authentication, or without an open session channel, end the connection. The session
