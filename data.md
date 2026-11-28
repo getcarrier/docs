@@ -141,7 +141,7 @@ runs each name once.
 
 Names follow `YYYY-MM-DD_NNNNNN_description`. The shipped ones are
 `2026-11-28_000001_create_users_table` (framework) through
-`2026-11-28_000013_create_door_states_table` (board).
+`2026-11-28_000016_create_file_downloads_table` (board).
 
 Column builders used in the repository: `primary()`, `integer()`, `string($name, $length)`,
 `text()`, `boolean()`, `datetime()`, `json()`, each taking `nullable:` and `default:`; and
@@ -264,6 +264,7 @@ Setting keys used by the code:
 | `baud` | 0 (off), 300 … 57600 | Settings |
 | `available` | bool | Settings (pages and chat) |
 | `locked` | bool | sysop user editor; a locked user cannot log in |
+| `files_scanned_at` | `Y-m-d H:i:s` | new files scan; files after it are new |
 
 ### Board models (`app/Models`)
 
@@ -281,6 +282,9 @@ Setting keys used by the code:
 | `PollVote` | `poll_votes` | `pollId`, `pollOptionId`, `userId`, `createdAt`; one vote per user per poll | — |
 | `DoorScore` | `door_scores` | `door`(32), `userId`?, `handle`(24), `score`, `meta` JSON = `[]`, `createdAt` | `top($door, $limit = 10)` |
 | `DoorState` | `door_states` | `door`(32), `userId` (unique pair), `state` JSON = `{}`, `updatedAt` | `fetch($door, $userId)`, `put($door, $userId, $state)` |
+| `FileArea` | `file_areas` | `key`(24, unique), `name`(48), `description`?, `store`(32) = `local`, `folder`(128) = `''`, `acsList`?, `acsDownload`?, `acsUpload`?, `maxUploadBytes`?, `extensions`?, `sort` = 0 | `key()`, `fileCount()`, `extensionList()`, `pathFor($name)` |
+| `FileEntry` | `file_entries` | `areaId`, `name`(64) (unique per area), `size`, `sha256`(64), `description` text?, `uploaderId`?, `uploaderHandle`(24) = `''`, `approved` = true, `downloads` = 0, `createdAt`, `lastDownloadAt`? | `key()`, `summary()` (first line of the description) |
+| `FileDownload` | `file_downloads` | `userId`, `fileId`, `bytes`, `createdAt`; indexed on `userId`, `createdAt` | `today($userId)` (files and bytes since midnight), `totalBytes($userId)` |
 
 `?` marks a nullable column; `(n)` a string length. `Caller::$actions` holds one letter per thing
 done on the call: `P` posted, `M` mailed, `D` door, `O` oneliner, `V` voted, `C` chat

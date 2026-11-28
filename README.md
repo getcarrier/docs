@@ -21,6 +21,7 @@ sysop and add a menu option, in about ten minutes.
 | [Themes](themes.md) | Theme folders, `theme.php` strings, art lookup, adding a theme |
 | [Access conditions](acs.md) | ACS syntax and every built-in check, adding your own |
 | [Doors](doors.md) | Native `#[Door]` games, external programs, DOOR.SYS, DOOR32.SYS, DORINFO*n*.DEF and CHAIN.TXT |
+| [File areas](files.md) | Browsing, downloading and uploading files; local and S3 stores; limits, ratios and approval |
 | [Data](data.md) | Models, migrations, seeders, the query forms in use, events |
 | [Kits and the starter project](kits.md) | Creating a board, `php carrier install`, the bundled kits, writing an installer, how the repository is laid out |
 

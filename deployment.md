@@ -168,18 +168,20 @@ TELNET_ADDRESS=0.0.0.0:23
 
 ## 7. Put the web terminal behind a reverse proxy
 
-The web listener serves the browser terminal at `/`, its websocket at `/ws`, the app's
-`#[Get]` routes (`/api/status`, `/api/oneliners`, `/api/last-callers`, `/api/art/matrix`) and
+The web listener serves the browser terminal at `/`, its websocket at `/ws`, file area
+download and upload links under `/files/` ([file areas](files.md)), the app's `#[Get]` routes (`/api/status`, `/api/oneliners`, `/api/last-callers`, `/api/art/matrix`) and
 static files from `resources/web`
 ([WebServer.php](../packages/framework/src/Transport/Web/WebServer.php)). The page connects to
 `wss://<host>/ws` when it is loaded over HTTPS and `ws://<host>/ws` otherwise
 ([app.js](../packages/framework/kits/web/resources/web/assets/app.js)), so the proxy has to pass websocket upgrades for
 `/ws`.
 
-Bind the web listener to loopback (`WEB_ADDRESS=127.0.0.1:8080`) and name the proxy as trusted:
+Bind the web listener to loopback (`WEB_ADDRESS=127.0.0.1:8080`), name the proxy as trusted,
+and give the public address that file links should use:
 
 ```ini
 WEB_TRUSTED_PROXIES=127.0.0.1
+WEB_PUBLIC_URL=https://bbs.example.org
 ```
 
 The web server ignores `X-Forwarded-For` and `X-Forwarded-Proto` unless the request comes from
@@ -215,6 +217,14 @@ server {
         proxy_read_timeout 1h;
     }
 
+    location /files/ {
+        proxy_pass http://127.0.0.1:8080;
+        proxy_set_header X-Forwarded-For $remote_addr;
+        proxy_set_header X-Forwarded-Proto $scheme;
+        client_max_body_size 12m;
+        proxy_request_buffering off;
+    }
+
     location / {
         proxy_pass http://127.0.0.1:8080;
         proxy_set_header X-Forwarded-For $remote_addr;
@@ -222,6 +232,10 @@ server {
     }
 }
 ```
+
+`client_max_body_size` must be above `FILES_MAX_UPLOAD_MB`: nginx refuses larger bodies with its
+own 413 page, before the board sees them. `proxy_request_buffering off` streams an upload to the
+board, so the board can show progress.
 
 `proxy_read_timeout` keeps an idle websocket from being cut at nginx's 60-second default.
 Carrier's own idle timeout (`BbsConfig::$idleTimeout`, 600 seconds) still applies.
@@ -306,6 +320,7 @@ Everything worth keeping is under `storage/`:
 | `storage/carrier.sqlite` (or `DB_DATABASE`) | accounts, messages, mail, oneliners, polls, door scores and state |
 | `storage/keys/` | SSH host keys |
 | `storage/doors/` | per-node drop-file directories for external doors (recreated as needed) |
+| `storage/files/` (or `FILES_ROOT`) | files in the `local` store of every file area |
 
 Copy the database with SQLite's online backup, which is safe while the board is running:
 

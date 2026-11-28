@@ -22,6 +22,7 @@ Tempest scans every discovery location (`app/` and the framework package) for fi
 | `app/Config/servers.config.php` | `Carrier\Config\ServersConfig` |
 | `app/Config/doors.config.php` | `Carrier\Door\DoorsConfig` |
 | `app/Config/board.config.php` | `App\Config\BoardConfig` |
+| `app/Config/files.config.php` | `Carrier\Files\FilesConfig` |
 | `app/Config/database.config.php` | `Tempest\Database\Config\SQLiteConfig` |
 
 When no file returns a config class, the container builds it from its constructor defaults. The framework ships no config files of its own, so the defaults below apply until the app overrides them.
@@ -61,6 +62,7 @@ With `CONFIG_CACHE` on (the default when `ENVIRONMENT=production`), Tempest cach
 | `RLOGIN_ADDRESS` | `servers.config.php` | `0.0.0.0:2513` |
 | `WEB_ADDRESS` | `servers.config.php` | `0.0.0.0:8080` |
 | `DB_DATABASE` | `database.config.php` | `storage/carrier.sqlite` |
+| `WEB_PUBLIC_URL`, `FILES_ROOT`, `FILES_MAX_UPLOAD_MB` and the other `FILES_*` | `files.config.php` | see [file areas](files.md#reference-settings) |
 
 Every listener is on by default. Set a listener address to `off`, `no`, `false` or `0` to disable it; see [what each transport protects](transports.md#what-each-transport-protects). A relative `DB_DATABASE` is resolved against the project root.
 
@@ -158,6 +160,10 @@ Time is counted per calendar day. The menu runner warns at 5 minutes left and lo
 `Carrier\Door\DoorsConfig`, in [DoorsConfig.php](../packages/framework/src/Door/DoorsConfig.php), has one field: `doors`, a `list<DoorDefinition>` defaulting to `[]`. It lists **external** doors only. Native PHP doors are modules marked `#[Door]` and are discovered without an entry here.
 
 `DoorDefinition` fields: `name`, `title`, `description`, `acs`, `maxNodes`, `minMinutes`, `module`, `command`, `cwd`, `dropFile`, `commType`, `encoding`, `env`, `timeout`, `order`. For their meaning, defaults and the command placeholders, see [doors](doors.md).
+
+## FilesConfig
+
+`Carrier\Files\FilesConfig`, in [FilesConfig.php](../packages/framework/src/Files/FilesConfig.php): file stores, the public address of the web listener, upload and download limits, ratios, approval, the scan command and link lifetime. Its fields, defaults and environment variables are in [file areas](files.md#reference-settings).
 
 ## BoardConfig
 

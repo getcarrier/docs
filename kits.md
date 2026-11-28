@@ -51,7 +51,7 @@ already exists is kept, and the command lists what it kept:
 
 ```text
 ✓ // Installed the board kit: 0 files
-70 files already exist and were kept (app/Config/BoardConfig.php, app/Config/bbs.config.php, app/Config/board.config.php and 67 more). Use --force to replace them.
+83 files already exist and were kept (app/Config/BoardConfig.php, app/Config/bbs.config.php, app/Config/board.config.php and 80 more). Use --force to replace them.
 ```
 
 Restart `php carrier serve` afterwards. Discovery finds the new classes at boot: the games kit's
@@ -100,7 +100,7 @@ container, like any other class.
 
 | Kit | Files | Needs | Installs |
 |---|---|---|---|
-| `board` | 70 | — | `app/Menus.php`; `app/Config/` (bbs, board, database, servers); modules for login, apply, messages, mail, teleconference, oneliners, voting, bulletins, settings, sysop tools; models, migrations, the starter seeder; `resources/themes/default/`, `resources/bulletins/` |
+| `board` | 83 | — | `app/Menus.php`; `app/Config/` (bbs, board, database, files, servers); modules for login, apply, messages, mail, file areas, teleconference, oneliners, voting, bulletins, settings, sysop tools; models, migrations, the starter seeder; `resources/themes/default/`, `resources/bulletins/` |
 | `web` | 11 | `board` | `resources/web/` (the xterm.js terminal page, VGA font, favicon, licences) and `app/Web/StatusApi.php` |
 | `games` | 5 | `board` | `app/Doors/Glowcrawl.php`, `HiLo.php`, `Viper.php`, `app/Config/doors.config.php` and the external door `doors/fortune/` |
 | `amber` | 8 | `board` | `resources/themes/amber/` |

@@ -223,6 +223,9 @@ Between [app.js](../packages/framework/kits/web/resources/web/assets/app.js) and
 | browser → server | text | `{"type":"resize","cols":…,"rows":…}` |
 | browser → server | binary | keystrokes, UTF-8 |
 | server → browser | binary | screen output, UTF-8 with ANSI escapes |
+| server → browser | text | `{"type":"download","url":"/files/d/…","name":…,"size":…}`: save this file |
+| server → browser | text | `{"type":"upload","url":"/files/u/…","label":…,"maxBytes":…,"accept":".zip,.ans"}`: pick a file and POST it there |
+| server → browser | text | `{"type":"transfer-cancel"}`: the board stopped waiting for the upload; close the panel |
 
 The server waits up to three seconds for `hello`, then uses 80×24. The session's terminal type is
 `xterm.js` and its encoding UTF-8, so the probe does not test the encoding. The session also
@@ -241,6 +244,10 @@ doesn't, so all 80 columns fit a phone. On touch screens
 - the screen refits when the phone rotates or its keyboard opens.
 
 When the socket closes the page shows a reconnect button.
+
+The `download` and `upload` messages come from file areas. The page shows a panel over the screen
+for them, and its **Cancel** button sends Esc. A connection that can carry these messages
+implements `Carrier\Transport\ControlChannel`. See [file areas](files.md).
 
 ### `#[Get]` routes
 

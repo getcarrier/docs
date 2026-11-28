@@ -33,7 +33,7 @@ You now have:
 - `.env`, copied from `.env.example`
 - the `board` and `web` kits copied into `app/` and `resources/`
 - `storage/carrier.sqlite` with its tables and the starter content: message areas, a welcome
-  thread, a poll and a few oneliners
+  thread, a poll, a few oneliners and three file areas, one holding the board's own art
 
 Nobody has an account yet. The files in `app/` are yours to change; see [kits](kits.md).
 
@@ -44,7 +44,7 @@ php carrier serve
 ```
 
 ```text
-My Board on Carrier 0.2.2 · PHP 8.5.13 · 16 nodes
+My Board on Carrier 0.3.0 · PHP 8.5.13 · 16 nodes
 04:54:35 NOTICE  telnet listening on 0.0.0.0:2323
 04:54:35 INFO    ssh host key ED25519 SHA256:LSZ5zqmB6djzCtHRzFqhy2cqHJ0t5CR0LCAWWnsS24k
 04:54:35 INFO    ssh host key RSA SHA256:W0ej4vS4bVhKyahCLLfMbpjmIVwsrDOofjQTMTv6d6Q

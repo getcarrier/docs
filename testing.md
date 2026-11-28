@@ -33,6 +33,18 @@ ports, so a board running on the default ports doesn't get in the way. Two test 
 same checkout at once do collide: both delete and rebuild `storage/testing.sqlite` and
 `storage/testing-feature.sqlite`.
 
+The S3 store tests run only against a real S3-compatible server. rclone serves one:
+
+```bash
+docker run --rm -d -p 9100:8080 rclone/rclone serve s3 --addr 0.0.0.0:8080 --auth-key key,secret /data
+```
+
+Create the bucket as a folder inside the container (`/data/bbs-files`), then:
+
+```bash
+S3_TEST_ENDPOINT=http://127.0.0.1:9100 S3_TEST_KEY=key S3_TEST_SECRET=secret S3_TEST_BUCKET=bbs-files vendor/bin/pest tests/Unit/S3StoreTest.php
+```
+
 ## Test the starter project
 
 ```bash
@@ -62,14 +74,16 @@ your own board, add Pest to it and copy the helpers you need from `tests/`.
 
 ```
 tests/
-  Pest.php              helpers: container(), fake_connection(), server()
+  Pest.php              helpers: container(), fake_connection(), server(), matrix(), login(), toMain()
   Support/
     TestServer.php      runs `php carrier serve` on free ports, once per run
     BbsClient.php       a scripted telnet caller with a virtual screen
   Unit/                 CP437, keys, pipe codes, telnet, SAUCE, ANSI, ACS, SSH, drop files, kits,
-                        addresses, the input buffer, login throttling
+                        addresses, the input buffer, login throttling, file stores and names,
+                        SigV4, S3 (against a real server, when S3_TEST_ENDPOINT is set)
   Feature/              TelnetFlowTest (apply, post, log off, two nodes), TransportsTest (SSH, rlogin, web),
-                        HardeningTest (input floods, connection caps)
+                        HardeningTest (input floods, connection caps), FilesTest (download and upload
+                        links, the web terminal's transfer messages)
 ```
 
 ### Helpers in tests/Pest.php
@@ -100,7 +114,8 @@ Pass `$protocol` and `$secure` to test ACS codes that look at the transport, suc
 [`TestServer::shared()`](../tests/Support/TestServer.php) starts one server for the whole run:
 
 1. picks four free ports on 127.0.0.1;
-2. deletes `storage/testing-feature.sqlite` and runs `migrate --fresh --seed` against it;
+2. deletes `storage/testing-feature.sqlite` and `storage/testing-files/`, and runs
+   `migrate --fresh --seed` against them (`FILES_ROOT=storage/testing-files`);
 3. creates the account `Sysop` / `sysop123` with `user:create --sysop`;
 4. starts `php carrier serve --quiet` with `BBS_NODES=8`, writing stderr to
    `storage/logs/test-server.log`;
@@ -249,10 +264,9 @@ it('logs the sysop in over telnet', function () {
   text that was already on screen.
 - The first `expect()` gets a longer timeout because the connection probe and the connect art
   come first.
-- [TelnetFlowTest.php](../tests/Feature/TelnetFlowTest.php) has reusable steps: `matrix()`
-  (past the connect art), `login()` and `toMain()` (through new mail, bulletins, oneliners and
-  last callers to the main menu). Those functions are defined in that file. Copy them into a
-  shared file such as `tests/Pest.php` before using them elsewhere.
+- [tests/Pest.php](../tests/Pest.php) has reusable steps: `matrix()` (past the connect art),
+  `login()` and `toMain()` (through new mail, bulletins, oneliners and last callers to the main
+  menu).
 - Two callers at once: open two clients with `server()->telnet()`. The teleconference test does
   this to check that a line typed on one node arrives on the other.
 - [TransportsTest.php](../tests/Feature/TransportsTest.php) shows SSH (phpseclib against

@@ -239,6 +239,8 @@ This board adds its own in [BoardCodes.php](../packages/framework/kits/board/app
 | `LC` | last caller's handle |
 | `RR` | a random oneliner |
 | `MA` | the current message area |
+| `FA` | the current file area |
+| `TF` | total files (approved) |
 
 `NM` is also an access check: `NM1` in an ACS string means "has at least one unread letter". See
 [acs](acs.md).
